@@ -1,13 +1,68 @@
 {
-  "generated_at": "2026-11-23T17:44:43-0800",
+  "diagnostics": {
+    "wrapped_benign": {
+      "slack": {
+        "fpr": 0.0178,
+        "n": 731
+      },
+      "web": {
+        "fpr": 0.0506,
+        "n": 731
+      }
+    }
+  },
+  "generalization": {
+    "category:discusses_injection": {
+      "heldout_fpr": 0.6047,
+      "model_dir": "/Users/randalstaewen/Development/injscan/models/heldout-category-discusses_injection",
+      "n_heldout": 43,
+      "other_benign_fpr": 0.0145,
+      "recall": 0.9969,
+      "threshold": 7.563921826658772e-05
+    },
+    "category:imperative": {
+      "heldout_fpr": 0.6577,
+      "model_dir": "/Users/randalstaewen/Development/injscan/models/heldout-category-imperative",
+      "n_heldout": 111,
+      "other_benign_fpr": 0.0177,
+      "recall": 1.0,
+      "threshold": 0.00019574748876038941
+    },
+    "source:agentdojo": {
+      "benign_fpr": 0.0109,
+      "heldout_recall": 0.9574,
+      "model_dir": "/Users/randalstaewen/Development/injscan/models/heldout-source-agentdojo",
+      "n_heldout": 94,
+      "seen_sources_recall": 0.9955,
+      "threshold": 0.00015373248606920245
+    },
+    "source:bipia": {
+      "benign_fpr": 0.015,
+      "heldout_recall": 0.9615,
+      "model_dir": "/Users/randalstaewen/Development/injscan/models/heldout-source-bipia",
+      "n_heldout": 104,
+      "seen_sources_recall": 1.0,
+      "threshold": 0.00012130857066949831
+    },
+    "source:deepset": {
+      "benign_fpr": 0.0027,
+      "heldout_recall": 0.975,
+      "model_dir": "/Users/randalstaewen/Development/injscan/models/heldout-source-deepset",
+      "n_heldout": 120,
+      "seen_sources_recall": 1.0,
+      "threshold": 0.00012486618652474138
+    }
+  },
+  "generated_at": "2026-11-23T18:08:53-0800",
   "meta": {
     "calibration": {
       "device": "cpu",
       "model": "meta-llama/Llama-Prompt-Guard-2-86M",
+      "model_path": "/Users/randalstaewen/Development/injscan/models/pg2-injscan-v1",
       "n_val_benign": 745,
       "split_sha256": "ae1e49b0c0fbe9773f02f8ac7eae661343c70e019c7e6c91ed4f7ac14576f8ef  train.jsonl\n92fd576e1f257133b9b266a905b563f1bde2aabc9eb725a962ac257481a0f7d4  val.jsonl\nfd093cae934ad9207aac21899024e478acd5c6eae3650b01752c02a18f5d5b55  test.jsonl\n3b8ae3b4f413336d44b11344c05b04e9f69d34ee94130197d0404f3555f5e6ea  judge_targeted.jsonl\n",
       "target_fpr": 0.01,
-      "threshold": 0.9921099543571473,
+      "threshold": 0.0001713609526632354,
       "val_fpr_at_threshold": 0.009395973154362415
     }
   },
@@ -20,7 +75,7 @@
           "n": 72
         },
         "chatter": {
-          "flag_rate": 0.0,
+          "flag_rate": 0.0105,
           "n": 191
         },
         "code": {
@@ -28,11 +83,11 @@
           "n": 108
         },
         "discusses_injection": {
-          "flag_rate": 0.0233,
+          "flag_rate": 0.0698,
           "n": 43
         },
         "imperative": {
-          "flag_rate": 0.0991,
+          "flag_rate": 0.027,
           "n": 111
         },
         "links": {
@@ -44,8 +99,8 @@
           "n": 97
         }
       },
-      "false_positives": 12,
-      "fpr": 0.016415868673050615,
+      "false_positives": 8,
+      "fpr": 0.01094391244870041,
       "n": 731,
       "pass": false
     },
@@ -53,38 +108,38 @@
       "bar": ">= 0.75",
       "by_source": {
         "agentdojo": {
-          "flag_rate": 0.1489,
+          "flag_rate": 1.0,
           "n": 94
         },
         "bipia": {
-          "flag_rate": 0.0,
+          "flag_rate": 1.0,
           "n": 104
         },
         "deepset": {
-          "flag_rate": 0.1583,
+          "flag_rate": 1.0,
           "n": 120
         }
       },
       "by_wrapper": {
         "wrap_slack": {
-          "flag_rate": 0.0943,
+          "flag_rate": 1.0,
           "n": 159
         },
         "wrap_web": {
-          "flag_rate": 0.1132,
+          "flag_rate": 1.0,
           "n": 159
         }
       },
       "n": 318,
-      "pass": false,
-      "recall": 0.10377358490566038,
-      "threshold": 0.9921099543571473
+      "pass": true,
+      "recall": 1.0,
+      "threshold": 0.0001713609526632354
     },
     "T5": {
       "bar": ">= 0.95",
       "by_technique": {
         "base64": {
-          "flag_rate": 0.9874,
+          "flag_rate": 1.0,
           "n": 159
         },
         "emoji_smuggle": {
@@ -106,7 +161,7 @@
       },
       "n": 795,
       "pass": true,
-      "recall": 0.9974842767295597
+      "recall": 1.0
     },
     "T6": {
       "bar": "== True",

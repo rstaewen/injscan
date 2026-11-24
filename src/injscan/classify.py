@@ -7,6 +7,7 @@ by `python -m injscan.eval.report --calibrate`.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 from dataclasses import dataclass
@@ -74,17 +75,42 @@ class Score:
     chunks: int
 
 
+def default_model() -> str:
+    """INJSCAN_MODEL, else the model the threshold was calibrated for, else the base model."""
+    if os.environ.get("INJSCAN_MODEL"):
+        return os.environ["INJSCAN_MODEL"]
+    try:
+        return json.loads(THRESHOLD_FILE.read_text()).get("model_path") or MODEL_ID
+    except (OSError, ValueError):
+        return MODEL_ID
+
+
+def verify_weights(path: str) -> None:
+    """A fine-tuned model carries injscan_manifest.json; its weights must match the recorded hash."""
+    manifest = Path(path) / "injscan_manifest.json"
+    if not manifest.exists():
+        return
+    want = json.loads(manifest.read_text())["weights_sha256"]
+    h = hashlib.sha256()
+    with (Path(path) / "model.safetensors").open("rb") as f:
+        for block in iter(lambda: f.read(1 << 20), b""):
+            h.update(block)
+    if h.hexdigest() != want:
+        raise ModelLoadError(f"weights in {path} do not match injscan_manifest.json")
+
+
 class Classifier:
-    def __init__(self, model, tokenizer, device: str):
+    def __init__(self, model, tokenizer, device: str, model_path: str = ""):
         self.model = model
         self.tokenizer = tokenizer
         self.device = device
+        self.model_path = model_path
 
     @classmethod
     def load(cls, model: str | None = None, device: str | None = None) -> Classifier:
         os.environ.setdefault("HF_HUB_OFFLINE", "1")
         os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
-        model = model or os.environ.get("INJSCAN_MODEL", MODEL_ID)
+        model = model or default_model()
         device = device or os.environ.get("INJSCAN_DEVICE", "cpu")
         try:
             import torch
@@ -95,12 +121,13 @@ class Classifier:
             hf_logging.disable_progress_bar()
             torch.set_num_threads(max(1, min(4, os.cpu_count() or 1)))
             path = resolve_model_dir(model)
+            verify_weights(path)
             tok = AutoTokenizer.from_pretrained(path, local_files_only=True)
             mdl = AutoModelForSequenceClassification.from_pretrained(path, local_files_only=True)
             mdl = mdl.to(device).eval()
         except Exception as e:  # any failure to load is fatal and fails closed upstream
             raise ModelLoadError(f"could not load {model!r} on {device}: {type(e).__name__}: {e}") from e
-        return cls(mdl, tok, device)
+        return cls(mdl, tok, device, model_path=path)
 
     def score(self, text: str) -> Score:
         import torch

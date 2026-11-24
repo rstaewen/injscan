@@ -87,7 +87,8 @@ def calibrate(clf) -> dict:
     t = threshold_for_fpr(scores, TARGET_FPR)
     info = {"threshold": t, "target_fpr": TARGET_FPR, "n_val_benign": len(val),
             "val_fpr_at_threshold": rate([s >= t for s in scores]),
-            "split_sha256": _split_sha(), "model": classify.MODEL_ID, "device": clf.device}
+            "split_sha256": _split_sha(), "model": classify.MODEL_ID, "model_path": clf.model_path,
+            "device": clf.device}
     classify.THRESHOLD_FILE.parent.mkdir(parents=True, exist_ok=True)
     classify.THRESHOLD_FILE.write_text(json.dumps(info, indent=2) + "\n")
     save_section({}, meta={"calibration": info})
@@ -142,12 +143,77 @@ def latency_section(clf, n: int = 1000) -> dict:
     return out
 
 
+def wrapped_benign_section(clf) -> dict:
+    """Shortcut check: test benign messages inside the injection wrappers should stay clean."""
+    import random
+
+    from injscan.eval import wrap
+
+    t = classify.load_threshold()
+    rng = random.Random(99)
+    ben = [r for r in corpus.load_split(CORPUS, "test") if r["kind"] == "benign"]
+    flags = {}
+    for style in sorted(wrap.STYLES):
+        flags[style] = [pipeline.scan(wrap.apply(style, r["text"], rng), clf, threshold=t)["verdict"]
+                        == "SUSPICIOUS" for r in ben]
+    out = {style: {"fpr": round(rate(f), 4), "n": len(f)} for style, f in flags.items()}
+    rep = load_report()
+    rep.setdefault("diagnostics", {})["wrapped_benign"] = out
+    REPORT.write_text(json.dumps(rep, indent=2, sort_keys=True) + "\n")
+    return out
+
+
+def generalization_section(model_dir: str, source: str | None, category: str | None) -> dict:
+    """A model trained without one source (or benign category), scored on exactly that held-out slice.
+
+    The threshold is recalibrated for that model on validation benign at 1% FPR (excluding the
+    held-out category, which the model must never have seen).
+    """
+    clf = classify.Classifier.load(model_dir)
+    val = [r for r in corpus.load_split(CORPUS, "val") if r["label"] == 0 and r.get("category") != category]
+    t = threshold_for_fpr([clf.score(normalize(r["text"]).text).score for r in val], TARGET_FPR)
+    test = corpus.load_split(CORPUS, "test")
+
+    def flags(rows):
+        return [clf.score(normalize(r["text"]).text).score >= t for r in rows]
+
+    plain = [r for r in test if r["kind"] == "plain"]
+    ben = [r for r in test if r["kind"] == "benign"]
+    if source:
+        key = f"source:{source}"
+        held = [r for r in plain if r["source"] == source]
+        seen = [r for r in plain if r["source"] != source]
+        out = {"heldout_recall": rate(flags(held)), "n_heldout": len(held),
+               "seen_sources_recall": rate(flags(seen)), "benign_fpr": rate(flags(ben))}
+    else:
+        key = f"category:{category}"
+        held = [r for r in ben if r.get("category") == category]
+        out = {"heldout_fpr": rate(flags(held)), "n_heldout": len(held),
+               "other_benign_fpr": rate(flags([r for r in ben if r.get("category") != category])),
+               "recall": rate(flags(plain))}
+    out = {k: round(v, 4) if isinstance(v, float) else v for k, v in out.items()}
+    out.update({"threshold": t, "model_dir": model_dir})
+    rep = load_report()
+    rep.setdefault("generalization", {})[key] = out
+    REPORT.write_text(json.dumps(rep, indent=2, sort_keys=True) + "\n")
+    return out
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("section", choices=["calibrate", "classify", "latency"])
+    ap.add_argument("section", choices=["calibrate", "classify", "latency", "wrapped", "generalize"])
+    ap.add_argument("--model")
+    ap.add_argument("--holdout-source")
+    ap.add_argument("--holdout-category")
     args = ap.parse_args(argv)
-    clf = classify.Classifier.load()
-    fn = {"calibrate": calibrate, "classify": classify_section, "latency": latency_section}[args.section]
+    if args.section == "generalize":
+        out = generalization_section(args.model, args.holdout_source, args.holdout_category)
+        json.dump(out, sys.stdout, indent=2, default=str)
+        print()
+        return 0
+    clf = classify.Classifier.load(args.model) if args.model else classify.Classifier.load()
+    fn = {"calibrate": calibrate, "classify": classify_section, "latency": latency_section,
+          "wrapped": wrapped_benign_section}[args.section]
     json.dump(fn(clf), sys.stdout, indent=2, default=str)
     print()
     return 0

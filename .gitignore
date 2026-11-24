@@ -6,3 +6,4 @@ __pycache__/
 corpus/raw/*
 !corpus/raw/README.md
 reports/scores_test.jsonl
+models/

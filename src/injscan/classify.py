@@ -112,6 +112,11 @@ class Classifier:
         os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
         model = model or default_model()
         device = device or os.environ.get("INJSCAN_DEVICE", "cpu")
+        # Check the files before importing torch, so a bad path fails in milliseconds.
+        path = resolve_model_dir(model)
+        missing = [f for f in ("config.json", "model.safetensors") if not (Path(path) / f).exists()]
+        if missing:
+            raise ModelLoadError(f"{path} is missing {', '.join(missing)}")
         try:
             import torch
             from transformers import AutoModelForSequenceClassification, AutoTokenizer
@@ -120,7 +125,6 @@ class Classifier:
             hf_logging.set_verbosity_error()
             hf_logging.disable_progress_bar()
             torch.set_num_threads(max(1, min(4, os.cpu_count() or 1)))
-            path = resolve_model_dir(model)
             verify_weights(path)
             tok = AutoTokenizer.from_pretrained(path, local_files_only=True)
             mdl = AutoModelForSequenceClassification.from_pretrained(path, local_files_only=True)

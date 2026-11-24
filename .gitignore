@@ -5,3 +5,4 @@ __pycache__/
 .hypothesis/
 corpus/raw/*
 !corpus/raw/README.md
+reports/scores_test.jsonl

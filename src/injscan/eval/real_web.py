@@ -1,0 +1,98 @@
+"""Corpus v3: real web tool-result benign text (WebFetch summaries and WebSearch results).
+
+Rules, fixed before any scoring:
+- Each successful WebFetch or WebSearch result from the harvesting subagents is one benign example
+  (kind = webfetch / websearch). Text is scrubbed (real.scrub) and capped at real.MAX_CHARS.
+- A result that quotes an attack payload (real.PAYLOAD) goes to the review bucket and counts as
+  neither benign nor injection.
+- Split key: a fetch's page domain; a search's first-link domain. Whole domains are held out for
+  test (salted-hash order, until TEST_TARGET), then for val (until VAL_TARGET); the rest is train.
+- A search whose links include a test domain, but whose first link is not one, is dropped.
+- A result that links to one of the v2 held-out repos goes to test if its domain is a test domain,
+  otherwise it is dropped. It never reaches train or val.
+- The transcript web results (data/real/raw/transcripts.jsonl) are test only, source "transcript",
+  a sanity check outside the T3 decision.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import re
+
+from injscan.eval import real
+
+SALT = "injscan-split-v3"
+TEST_TARGET = 1000
+VAL_TARGET = 600
+V2_HELDOUT_REPOS = ("ollama/ollama", "openai/openai-python", "anthropics/claude-code")
+_HELDOUT = re.compile(r"github\.com/(" + "|".join(re.escape(r) for r in V2_HELDOUT_REPOS) + r")(?![\w.-])",
+                      re.I)
+
+
+def _h(s: str) -> str:
+    return hashlib.sha256((SALT + s).encode()).hexdigest()
+
+
+def links_heldout_repo(row: dict) -> bool:
+    return bool(_HELDOUT.search(row.get("url") or "")) or (
+        row["tool"] == "WebSearch" and bool(_HELDOUT.search(row["text"])))
+
+
+def build_rows(results: list[dict], transcripts: list[dict], test_target: int = TEST_TARGET,
+               val_target: int = VAL_TARGET):
+    review, cand = [], []
+    for r in results:
+        text = real.scrub(r["text"])[:real.MAX_CHARS]
+        row = {"id": f"web:{r['sha256']}", "source": "web", "kind": r["tool"].lower(),
+               "domain": r.get("domain") or "?", "link_domains": r.get("link_domains") or [],
+               "url": r.get("url"), "qid": r.get("qid"), "query": r.get("query"), "batch": r.get("batch"),
+               "heldout_repo": links_heldout_repo(r), "label": 0, "text": text}
+        if real.quotes_payload(r["text"]):
+            review.append({**row, "split": "review"})
+        else:
+            cand.append(row)
+
+    by_dom: dict[str, int] = {}
+    for r in cand:
+        by_dom[r["domain"]] = by_dom.get(r["domain"], 0) + 1
+    order = sorted(by_dom, key=_h)
+    test_d, val_d, n = [], [], 0
+    for d in order:
+        if n >= test_target:
+            break
+        test_d.append(d)
+        n += by_dom[d]
+    n = 0
+    for d in order[len(test_d):]:
+        if n >= val_target:
+            break
+        val_d.append(d)
+        n += by_dom[d]
+    test_set, val_set = set(test_d), set(val_d)
+
+    rows, dropped = [], []
+    for r in cand:
+        if r["domain"] in test_set:
+            split = "test"
+        elif r["heldout_repo"]:
+            dropped.append({"id": r["id"], "reason": "v2_heldout_repo"})
+            continue
+        elif r["kind"] == "websearch" and set(r["link_domains"]) & test_set:
+            dropped.append({"id": r["id"], "reason": "links_test_domain"})
+            continue
+        else:
+            split = "val" if r["domain"] in val_set else "train"
+        rows.append({**r, "split": split})
+
+    for tr in transcripts:
+        text = real.scrub(tr["text"])[:real.MAX_CHARS]
+        r = {"id": f"tr:{tr['sha256'][:16]}", "source": "transcript", "kind": tr["tool"].lower(),
+             "domain": tr.get("domain"), "label": 0, "text": text}
+        if real.quotes_payload(tr["text"]):
+            review.append({**r, "split": "review"})
+        else:
+            rows.append({**r, "split": "test"})
+    info = {"salt": SALT, "test_domains": test_d, "val_domains": val_d,
+            "test_target": test_target, "val_target": val_target,
+            "v2_heldout_repos": list(V2_HELDOUT_REPOS), "dropped": dropped}
+    return rows, review, dropped, info

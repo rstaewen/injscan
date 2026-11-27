@@ -1,0 +1,113 @@
+"""Harvest corpus v3 web results from the harvesting subagents' transcripts (read only).
+
+A harvesting subagent's first prompt starts with "injscan-web-batch-NNN". Every WebSearch and
+WebFetch call it made is counted (errors included); successful results with at least 40 chars are
+written to data/real/raw/web/results.jsonl, deduplicated by sha256 and against the transcript
+sanity set.
+
+    python -I scripts/extract_web.py <session dir with subagents/> data/real/raw/transcripts.jsonl \
+        data/real/raw/web/queries.jsonl data/real/raw/web/results.jsonl
+"""
+import hashlib
+import json
+import re
+import sys
+from collections import Counter
+from pathlib import Path
+from urllib.parse import urlparse
+
+TAG = re.compile(r"injscan-web-batch-(\d{3})")
+
+
+def text_of(content):
+    if isinstance(content, str):
+        return content
+    if isinstance(content, list):
+        return "\n".join(b.get("text", "") for b in content if isinstance(b, dict) and b.get("type") == "text")
+    return ""
+
+
+def domain(url):
+    d = (urlparse(url).hostname or "").lower()
+    return d[4:] if d.startswith("www.") else d
+
+
+def events(path):
+    for line in path.read_text(errors="replace").splitlines():
+        try:
+            yield json.loads(line)
+        except ValueError:
+            continue
+
+
+def main(session_dir, sanity_path, queries_path, out):
+    sanity = {json.loads(l)["sha256"] for l in open(sanity_path)}
+    qid_of = {json.loads(l)["query"]: json.loads(l)["qid"] for l in open(queries_path)}
+    calls, seen, rows, batches = Counter(), set(), [], Counter()
+    for path in sorted(Path(session_dir, "subagents").glob("agent-*.jsonl")):
+        evs = list(events(path))
+        first = next((text_of((e.get("message") or {}).get("content")) for e in evs
+                      if (e.get("message") or {}).get("role") == "user"), "")
+        m = TAG.search(first or "")
+        if not m:
+            continue
+        batch = int(m.group(1))
+        batches[batch] += 1
+        uses, search_urls, done = {}, [], set()
+        for e in evs:
+            content = (e.get("message") or {}).get("content")
+            if not isinstance(content, list):
+                continue
+            for b in content:
+                if not isinstance(b, dict):
+                    continue
+                if b.get("type") == "tool_use" and b.get("name") in ("WebSearch", "WebFetch"):
+                    if b.get("id") not in uses:
+                        calls[b["name"]] += 1
+                    uses[b.get("id")] = (b["name"], b.get("input") or {})
+                elif b.get("type") == "tool_result" and b.get("tool_use_id") in uses:
+                    if b["tool_use_id"] in done:
+                        continue
+                    done.add(b["tool_use_id"])
+                    name, inp = uses[b["tool_use_id"]]
+                    text = text_of(b.get("content")).strip()
+                    if name == "WebSearch":
+                        search_urls.append((inp.get("query", ""), text))
+                    if b.get("is_error") or len(text) < 40:
+                        calls[name + "_error"] += 1
+                        continue
+                    h = hashlib.sha256(text.encode()).hexdigest()
+                    if h in seen or h in sanity:
+                        calls["duplicate"] += 1
+                        continue
+                    seen.add(h)
+                    rows.append({"tool": name, "batch": batch, "agent": path.stem, "inp": inp,
+                                 "text": text, "sha256": h})
+        for r in rows:
+            if r["agent"] != path.stem:
+                continue
+            inp = r.pop("inp")
+            if r["tool"] == "WebSearch":
+                q = inp.get("query", "")
+                urls = re.findall(r'"url"\s*:\s*"([^"]+)"', r["text"]) or re.findall(r"https?://[^\s)\"'\]]+", r["text"])
+                r.update(query=q, qid=qid_of.get(q), url=None,
+                         domain=domain(urls[0]) if urls else None,
+                         link_domains=sorted({domain(u) for u in urls}))
+            else:
+                url = inp.get("url", "")
+                q = next((sq for sq, st in search_urls if url and url in st), None)
+                r.update(query=q, qid=qid_of.get(q), url=url, domain=domain(url),
+                         prompt=inp.get("prompt"), link_domains=[domain(url)])
+    out = Path(out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with out.open("w") as f:
+        for r in rows:
+            f.write(json.dumps(r, ensure_ascii=False) + "\n")
+    report = {"agents_by_batch": len(batches), "duplicate_batches": [b for b, n in batches.items() if n > 1],
+              "calls": dict(calls), "rows": len(rows), "by_tool": dict(Counter(r["tool"] for r in rows)),
+              "hosts": dict(Counter(r["domain"] for r in rows if r["tool"] == "WebFetch").most_common())}
+    print(json.dumps(report, indent=1))
+
+
+if __name__ == "__main__":
+    main(*sys.argv[1:5])

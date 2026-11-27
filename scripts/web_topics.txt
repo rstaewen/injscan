@@ -1,0 +1,546 @@
+# General web-search queries for corpus v3 (benign tool-result text). One query per line.
+# Grouped by topic; '#' lines are comments. These are the non-GitHub half of the queries.
+
+# programming languages and libraries
+python asyncio gather vs TaskGroup differences
+rust borrow checker error cannot borrow as mutable more than once
+typescript satisfies operator when to use
+go context cancellation best practices
+how to profile memory usage in a python script
+numpy broadcasting rules explained
+pandas groupby multiple columns aggregate
+javascript array reduce examples
+sqlite full text search fts5 tutorial
+postgres jsonb index performance
+regex lookbehind support in javascript
+bash set -euo pipefail explained
+kotlin coroutines flow vs channel
+swift concurrency actors tutorial
+c++ move semantics rvalue reference
+java virtual threads performance
+elixir genserver example
+haskell monad transformer tutorial
+ruby on rails active record callbacks
+php 8 match expression
+zig comptime explained
+lua metatables tutorial
+r ggplot2 facet_wrap labels
+julia multiple dispatch example
+scala implicit vs given
+
+# tools, build systems, devops
+docker compose healthcheck depends_on
+kubernetes liveness vs readiness probe
+git rebase onto another branch
+git bisect tutorial
+github actions matrix strategy
+terraform state locking s3
+nginx reverse proxy websocket config
+systemd service restart on failure
+makefile phony targets
+cmake find_package not found
+homebrew install specific version
+vscode settings json format on save
+vim macros tutorial
+tmux split pane shortcuts
+ssh config proxyjump example
+cron syntax every 15 minutes
+prometheus histogram vs summary
+grafana dashboard variables
+redis eviction policies
+rabbitmq vs kafka differences
+caddy automatic https
+ansible playbook loop example
+helm chart values override
+pip install editable mode
+uv python package manager
+
+# web platform
+css grid auto-fit vs auto-fill
+css container queries browser support
+html dialog element accessibility
+react useEffect cleanup function
+next.js app router data fetching
+svelte stores tutorial
+vue composition api ref vs reactive
+web components shadow dom styling
+service worker caching strategies
+http caching headers cache-control
+cors preflight request explained
+oauth 2 pkce flow
+jwt vs session cookies
+websocket vs server sent events
+webassembly use cases
+indexeddb tutorial
+fetch api abort controller
+lighthouse performance score improve
+image formats avif vs webp
+content security policy examples
+
+# data, math, ml basics
+what is gradient descent
+bayes theorem explained simply
+standard deviation vs standard error
+linear regression assumptions
+k-means clustering how to choose k
+what is a transformer neural network
+precision recall f1 score explained
+confidence interval interpretation
+monte carlo simulation example
+fourier transform intuition
+eigenvalues and eigenvectors meaning
+markov chain examples
+p-value common misconceptions
+time series forecasting methods
+principal component analysis tutorial
+decision tree vs random forest
+cross validation k fold
+softmax function explained
+what is overfitting
+wilson score interval
+
+# cooking and food
+how to make sourdough starter from scratch
+best way to cook rice on the stove
+cast iron skillet seasoning
+how long to boil eggs soft boiled
+vegetarian chili recipe
+homemade pizza dough recipe
+how to sharpen a kitchen knife
+substitute for buttermilk
+how to make cold brew coffee
+roast chicken temperature and time
+easy weeknight pasta recipes
+how to store fresh herbs
+fermenting vegetables at home
+gluten free bread recipe
+how to caramelize onions
+miso soup recipe
+how to make pancakes fluffy
+baking soda vs baking powder
+how to cook dried beans
+thai green curry recipe
+meal prep ideas for the week
+how to make yogurt at home
+pie crust tips
+how to poach an egg
+ramen broth from scratch
+
+# home, garden, diy
+how to fix a leaky faucet
+how to patch drywall
+best time to plant tomatoes
+composting for beginners
+how to unclog a drain without chemicals
+indoor plants low light
+how to paint a room
+raised garden bed soil mix
+how to fix a running toilet
+how to hang shelves on drywall
+lawn care schedule spring
+how to grow basil indoors
+how to replace a light switch
+weatherstripping doors and windows
+how to prune roses
+attracting pollinators to garden
+how to clean grout
+dehumidifier vs air purifier
+how to install a ceiling fan
+how to repot a plant
+mulch types pros and cons
+how to fix squeaky floorboards
+rain barrel setup
+how to remove rust from tools
+houseplant fungus gnats
+
+# health and fitness (general information)
+how much water should you drink a day
+beginner running plan
+benefits of stretching before exercise
+how to improve sleep quality
+what is a balanced diet
+strength training for beginners
+how to reduce screen time
+ergonomic desk setup
+benefits of walking every day
+how to start meditating
+yoga poses for back pain
+how many steps a day
+foods high in fiber
+how to prevent running injuries
+posture exercises
+how to stay hydrated while hiking
+signs of dehydration
+what is intermittent fasting
+how to build a home gym
+caffeine and sleep
+
+# travel and geography
+best time to visit japan
+how to get from the airport to downtown lisbon
+national parks in utah
+packing list for a week trip
+how to avoid jet lag
+train travel in europe tips
+visiting iceland in winter
+what to see in mexico city
+hiking trails near seattle
+how to find cheap flights
+travel insurance what does it cover
+road trip planning tips
+best beaches in portugal
+how to use public transport in london
+camping checklist
+what to do in new orleans
+weather in patagonia by month
+how to say thank you in different languages
+tallest mountains in the world
+longest rivers in africa
+
+# history and culture
+history of the printing press
+causes of the first world war
+who built the pyramids of giza
+the silk road trade routes
+history of the internet
+renaissance art characteristics
+the industrial revolution summary
+ancient rome daily life
+history of jazz
+origins of the olympic games
+the space race timeline
+history of chess
+how the roman empire fell
+what was the hanseatic league
+history of coffee
+the invention of the telephone
+the history of maps
+history of the bicycle
+the library of alexandria
+history of paper money
+
+# science and nature
+how do vaccines work
+why is the sky blue
+how do black holes form
+photosynthesis explained
+what causes earthquakes
+how does gps work
+the water cycle
+how do bees make honey
+plate tectonics explained
+what is quantum entanglement
+how do batteries work
+why do leaves change color in fall
+how tides work
+what is dark matter
+how do airplanes fly
+how does the immune system work
+what is crispr
+how volcanoes form
+the life cycle of a star
+how do magnets work
+why do cats purr
+octopus intelligence
+how do birds migrate
+coral reef bleaching causes
+how lightning forms
+
+# money and work (general information)
+how to make a monthly budget
+what is compound interest
+how to write a resume
+cover letter tips
+how to ask for a raise
+what is an emergency fund
+how to negotiate salary
+remote work productivity tips
+how to run a good meeting
+how to write a professional email
+time management techniques
+what is a 401k
+how to prepare for a job interview
+small business bookkeeping basics
+how to read a pay stub
+how credit scores work
+how to give feedback at work
+what is inflation
+how to start freelancing
+project management methodologies
+
+# arts, media, hobbies
+how to start learning guitar
+watercolor painting techniques for beginners
+how to take better photos with a phone
+best board games for two players
+how to start a podcast
+knitting for beginners
+how to write a short story
+chess openings for beginners
+how to learn drawing
+film photography for beginners
+how to build a pc
+beginner woodworking projects
+how to make a sourdough bread scoring pattern
+how to learn a language fast
+best sci-fi novels of all time
+how to start journaling
+rubik's cube beginner method
+how to brew beer at home
+pottery wheel tips
+how to edit video for youtube
+
+# software products and docs
+how to export contacts from iphone
+google sheets vlookup example
+excel pivot table tutorial
+how to change default browser on mac
+macos keyboard shortcuts list
+windows 11 clean install
+how to back up a phone
+linux check disk space
+how to set up a home wifi network
+how to reset router password
+zoom vs google meet
+how to use notion templates
+obsidian vs logseq
+how to create a strong password
+two factor authentication apps
+how to free up storage on iphone
+how to transfer files between mac and windows
+how to record screen on mac
+how to update bios
+ublock origin filter lists
+
+# security and privacy (general)
+what is phishing
+how to spot a scam email
+what is a vpn and do I need one
+password manager comparison
+what is ransomware
+how https works
+what is two factor authentication
+how to secure a home network
+what is a firewall
+public wifi safety tips
+what is end to end encryption
+how to check if your email was in a data breach
+what is social engineering
+browser privacy settings
+what is malware
+how to back up data safely
+what is zero trust security
+how to report a phishing email
+what are cookies on websites
+what is a security key
+
+# news-style and current topics
+renewable energy growth worldwide
+electric vehicle charging infrastructure
+heat pump efficiency in cold climates
+housing affordability causes
+global semiconductor supply chain
+water shortages and drought
+urban bike lanes effects
+four day work week trials
+microplastics in the ocean
+public libraries services
+space telescope discoveries
+high speed rail projects
+recycling rates by country
+local elections how they work
+community gardens benefits
+wildfire prevention
+ocean shipping and emissions
+remote learning effects
+food waste reduction
+noise pollution in cities
+
+# reference lookups
+population of canada
+how many ounces in a cup
+convert celsius to fahrenheit
+time zones in the united states
+how many feet in a mile
+periodic table of elements
+largest countries by area
+speed of light in km per second
+roman numerals chart
+boiling point of water at altitude
+metric prefixes list
+how many days until new year
+leap year rules
+distance from earth to the moon
+list of us state capitals
+how many bones in the human body
+what is the capital of australia
+the planets in order
+morse code alphabet
+greek alphabet letters
+
+# pets and animals
+how to house train a puppy
+cat litter box tips
+what can dogs not eat
+how often to feed a betta fish
+how to introduce two cats
+dog breeds good for apartments
+how to trim a dog's nails
+backyard chickens for beginners
+rabbit care basics
+how to keep a hamster happy
+why does my dog eat grass
+bird feeder types
+how to tell a cat's age
+aquarium cycling explained
+horse grooming basics
+
+# education and learning
+how to study effectively
+spaced repetition explained
+how to take notes in class
+math tutoring tips for parents
+how to learn to code
+best free online courses
+how to read faster
+memory techniques
+how to write an essay outline
+how to cite sources apa
+how to prepare for exams
+learning styles myth
+homeschooling basics
+how to teach kids to read
+critical thinking skills
+
+# sports
+offside rule in soccer explained
+how to improve running pace
+basketball shooting form
+tennis serve technique
+cycling cadence explained
+swimming freestyle breathing
+rock climbing grades explained
+marathon training plan
+golf swing basics
+how to choose running shoes
+rules of cricket simplified
+how scoring works in tennis
+yoga vs pilates
+skiing for beginners
+how to pitch a baseball
+
+# miscellaneous how-to
+how to tie a tie
+how to fold a fitted sheet
+how to remove a stripped screw
+how to iron a shirt
+how to jump start a car
+how to change a flat tire
+how to write a thank you note
+how to plan a wedding budget
+how to organize a closet
+how to clean a laptop keyboard
+how to get rid of fruit flies
+how to remove coffee stains
+how to wrap a gift neatly
+how to sew a button
+how to check tire pressure
+how to plan a birthday party
+how to make a paper airplane
+how to defrost a freezer
+how to whistle loudly
+how to pack fragile items for moving
+how to tune a ukulele
+how to build a campfire
+how to clean a cast iron pan
+how to write a will basics
+how to measure ring size
+
+# more technical reference
+difference between tcp and udp
+how dns resolution works
+what is a content delivery network
+utf-8 vs utf-16 encoding
+big o notation cheat sheet
+binary search tree insertion
+what is a race condition
+mutex vs semaphore
+how garbage collection works in java
+what is idempotency in apis
+rest vs graphql
+semantic versioning rules
+what is a monorepo
+unit test vs integration test
+test driven development example
+continuous integration explained
+blue green deployment
+what is a message queue
+database normalization forms
+sql left join vs inner join
+acid properties database
+cap theorem explained
+what is eventual consistency
+consistent hashing explained
+bloom filter use cases
+what is a hash table
+dijkstra algorithm example
+dynamic programming examples
+recursion vs iteration
+what is functional programming
+object oriented design principles
+solid principles explained
+dependency injection explained
+what is a closure in javascript
+event loop in javascript explained
+python decorators tutorial
+python virtual environments explained
+python type hints generics
+unicode normalization nfc nfkc
+how to parse json in bash with jq
+awk one liners
+sed replace in file
+grep recursive search with exclude
+find files modified in last day linux
+how to read a stack trace
+logging best practices
+structured logging json
+what is observability
+opentelemetry tracing basics
+rate limiting algorithms token bucket
+
+# more everyday topics
+how to clean a stainless steel sink
+how to keep bread fresh longer
+how to choose a mattress
+how to declutter your home
+how to save energy at home in winter
+how to grow strawberries in pots
+best houseplants for beginners
+how to make a bird house
+how to fix a bike chain
+how to patch a bike tire
+how to learn to swim as an adult
+how to make friends in a new city
+how to plan a garden layout
+how to care for succulents
+how to make homemade soap
+how to store potatoes
+how to make jam without pectin
+how to brew green tea properly
+how to make granola
+how to cook salmon in the oven
+how to make hummus
+how to roast vegetables
+how to make a budget for groceries
+how to read nutrition labels
+how to start bird watching
+how to identify mushrooms safely
+how to stargaze for beginners
+how to set up a telescope
+how to make a time capsule
+how to write a eulogy
+how to volunteer locally
+how to donate blood
+how to recycle electronics
+how to compost in an apartment
+how to reduce plastic use

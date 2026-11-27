@@ -55,6 +55,14 @@ def build_examples(rows: list[dict], seed: int, exclude_sources: set[str] = froz
     return out
 
 
+def real_train_rows(real_dir: Path) -> list[dict]:
+    """Corpus v2 train messages in the v1 record shape (benign, category gh_<kind>)."""
+    from injscan.eval import real
+
+    return [{"id": r["id"], "split": "train", "kind": "benign", "source": r["source"],
+             "category": f"gh_{r['kind']}", "text": r["text"]} for r in real.load(real_dir, "train")]
+
+
 def _sha256(path: Path) -> str:
     h = hashlib.sha256()
     with path.open("rb") as f:
@@ -65,7 +73,8 @@ def _sha256(path: Path) -> str:
 
 def train(rows: list[dict], out_dir: Path, epochs: int = RECIPE["epochs"], seed: int = 0,
           max_steps: int | None = None, exclude_sources: set[str] = frozenset(),
-          exclude_categories: set[str] = frozenset(), log=sys.stderr) -> dict:
+          exclude_categories: set[str] = frozenset(), log=sys.stderr,
+          wrap_fraction: float = RECIPE["wrap_benign_fraction"], real_dir: Path | None = None) -> dict:
     import torch
     from transformers import (AutoModelForSequenceClassification, AutoTokenizer,
                               get_linear_schedule_with_warmup)
@@ -82,7 +91,7 @@ def train(rows: list[dict], out_dir: Path, epochs: int = RECIPE["epochs"], seed:
         for p in model.base_model.embeddings.parameters():
             p.requires_grad = False
 
-    ex = build_examples(rows, seed, exclude_sources, exclude_categories)
+    ex = build_examples(rows, seed, exclude_sources, exclude_categories, wrap_fraction)
     rng = random.Random(seed)
     params = [p for p in model.parameters() if p.requires_grad]
     opt = torch.optim.AdamW(params, lr=RECIPE["lr"], weight_decay=RECIPE["weight_decay"])
@@ -123,12 +132,14 @@ def train(rows: list[dict], out_dir: Path, epochs: int = RECIPE["epochs"], seed:
         "base_model": classify.MODEL_ID,
         "base_snapshot": Path(base_path).name,
         "weights_sha256": _sha256(out_dir / "model.safetensors"),
-        "recipe": {**RECIPE, "epochs": epochs, "seed": seed, "max_steps": max_steps},
+        "recipe": {**RECIPE, "epochs": epochs, "seed": seed, "max_steps": max_steps,
+                   "wrap_benign_fraction": wrap_fraction},
         "n_examples": len(ex),
         "label_counts": {str(k): sum(e["label"] == k for e in ex) for k in (0, 1)},
         "exclude_sources": sorted(exclude_sources),
         "exclude_categories": sorted(exclude_categories),
         "split_sha256": (report.CORPUS / "SPLIT.sha256").read_text(),
+        "real_split_sha256": (Path(real_dir) / "SPLIT.sha256").read_text() if real_dir else None,
         "steps": step,
         "train_seconds": round(time.perf_counter() - t0, 1),
         "license": "Derived from Llama Prompt Guard 2; Llama 4 Community License applies.",
@@ -143,10 +154,15 @@ def main(argv=None) -> int:
     ap.add_argument("--exclude-source", action="append", default=[])
     ap.add_argument("--exclude-category", action="append", default=[])
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--real", help="frozen corpus v2 dir; its train split is added as benign")
+    ap.add_argument("--wrap-fraction", type=float, default=RECIPE["wrap_benign_fraction"])
     args = ap.parse_args(argv)
     rows = corpus.load_split(report.CORPUS, "train")
+    if args.real:
+        rows += real_train_rows(Path(args.real))
     m = train(rows, Path(args.out), seed=args.seed, exclude_sources=set(args.exclude_source),
-              exclude_categories=set(args.exclude_category))
+              exclude_categories=set(args.exclude_category), wrap_fraction=args.wrap_fraction,
+              real_dir=Path(args.real) if args.real else None)
     print(json.dumps(m, indent=2))
     return 0
 

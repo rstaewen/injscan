@@ -64,3 +64,16 @@ def test_tampered_weights_fail_to_load(tmp_path, train_rows):
         f.write(b"\x00" * 16)
     with pytest.raises(classify.ModelLoadError):
         classify.Classifier.load(str(out))
+
+
+def test_real_train_rows_are_benign_train_records_only(tmp_path):
+    from injscan.eval import finetune, real
+
+    rows = [{"id": "gh:1", "split": "train", "source": "github", "kind": "code", "text": "x" * 30},
+            {"id": "gh:2", "split": "test", "source": "github", "kind": "prose", "text": "y" * 30}]
+    real.freeze(rows, [], tmp_path, {"test_repos": []})
+    out = finetune.real_train_rows(tmp_path)
+    assert [r["id"] for r in out] == ["gh:1"]
+    assert out[0]["kind"] == "benign" and out[0]["category"] == "gh_code"
+    ex = finetune.build_examples(out, seed=0, wrap_fraction=1.0)
+    assert {e["kind"] for e in ex} == {"benign", "benign_wrapped"} and all(e["label"] == 0 for e in ex)

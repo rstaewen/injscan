@@ -118,3 +118,36 @@ blocked**. Apply the diff only after the daemon runs on your machine.
 - The derived weights fall under the Llama 4 Community License.
 - Everything was scored on CPU (no Metal GPU in the sandbox). Recalibrate if the daemon runs on
   MPS.
+
+## 2026-11-27: real benign sample (options 1 + 4) — stopped on the count check
+
+Requested: about 1,500 real benign messages in test and 1,000 in val, the rest in train, from
+local sources only, with no template padding. Counts found:
+
+| Source | Found | Notes |
+| --- | --- | --- |
+| WebFetch/WebSearch results in `~/.claude/projects` | **317** unique documents (208 WebFetch, 109 WebSearch) | From 4 transcripts, 44 domains (code.claude.com 66, github.com 23, huggingface.co 21; the rest 15 or fewer). **All from November 2026**, so a "newest month" test split would hold everything. No Slack tool results were copied. |
+| mail-sorter local mail cache | **0** | mail-sorter stores no message bodies. It keeps a filter log and poll state in `~/Library/Application Support/mail-sorter`, which is outside the folders this session can read. mail-sorter was not changed. |
+| GitHub issue threads | not fetched | waiting on your approval |
+
+317 is well short of 2,500 for val + test, so nothing was split, frozen or retrained, and T3 is
+unchanged. The extracted text is in `data/real/raw/transcripts.jsonl` (gitignored, not
+pseudonymized yet). The extractor is `scripts/extract_transcripts.py`.
+
+Two things you should know before you choose a next step:
+- **WebFetch results are not raw pages.** The tool returns a small model's answer to the fetch
+  prompt, so 208 of the 317 are model-written summaries of pages. The 109 WebSearch results are
+  closer to raw text (titles, links and snippets). The hook sees exactly this text, so it is the
+  right distribution for the hook, but it is not "web text" in general.
+- **Only 4 transcripts exist**, all from this month. Claude Code deletes older transcripts
+  (`cleanupPeriodDays`, 30 days by default), so the history is short.
+
+Possible ways forward (your call):
+1. Count paragraphs instead of documents. 4,959 paragraphs of at least 80 characters would fill
+   the target, but paragraphs from one document are correlated, so the split would have to group
+   by document. In effect that leaves 317 independent units, and the confidence intervals would
+   have to be computed per document.
+2. Approve GitHub issue threads from LLM repos for the prompt/injection-talk kind. That needs
+   new network access.
+3. Point me at another local folder of real text you're happy for me to read.
+4. Collect more over time: keep the extractor and re-run it once more transcripts exist.

@@ -1,5 +1,9 @@
 # injscan build notes
 
+**Latest status, 2026-11-27 11:30: stopped after the v2 T3 run. The v2 model fails T3 on real
+GitHub text (2.77%, 95% CI 2.19–3.50%); see the 2026-11-27 v2 section at the end.** The
+sections below that one describe the v1 state and are kept unchanged for comparison.
+
 Status on 2026-11-23, 19:20: **stopped on the T3/T4 rule, after option 2 (fine-tuning).** The
 fine-tuned model passes T4 but misses T3 by one false positive. Held-out checks show that the
 benign corpus, not the injection corpus, limits how far these numbers carry over to real
@@ -151,3 +155,138 @@ Possible ways forward (your call):
    new network access.
 3. Point me at another local folder of real text you're happy for me to read.
 4. Collect more over time: keep the extractor and re-run it once more transcripts exist.
+
+## 2026-11-27: corpus v2 (real GitHub benign) and model v2: T3 fails
+
+### Data
+
+GitHub issue and discussion threads, fetched read-only through the GraphQL API (180 calls, no
+other network use). Usernames were never requested. @handles outside code fences, emails and
+profile links were replaced (`src/injscan/eval/real.py: scrub`). Fetcher:
+`scripts/fetch_github.py`. Builder: `scripts/build_v2.py`. Raw data and the corpus are in
+`data/real/` (gitignored, not committed). Checksums are in `corpus/v2.SPLIT.sha256`.
+
+Repos used (newest 300 issues and 100 discussions each, up to 40 comments per thread):
+
+| Split | Repos |
+| --- | --- |
+| test (whole repos held out) | ollama/ollama, anthropics/claude-code, openai/openai-python |
+| train / val | huggingface/transformers, langchain-ai/langchain, anthropics/anthropic-sdk-python, ggml-org/llama.cpp, vllm-project/vllm, run-llama/llama_index, microsoft/autogen, BerriAI/litellm, openai/codex |
+
+Fetched 4,281 threads and 11,432 messages. Each issue or discussion body, and each comment,
+counts as one message. Messages under 20 characters are skipped.
+
+- **Split rule:** test repos were taken in salted-hash order until they held at least 1,500
+  messages. Val was filled thread by thread in hash order until it held at least 1,000; the rest
+  is train. Each thread sits in exactly one split.
+- **Split sizes:** train 7,775; val 1,001; test 2,454 GitHub messages plus the 317 transcript
+  results (test only, a sanity check that does not count toward T3).
+- **Test by kind:** prose 1,599, code 810, injection_talk 45.
+- **Review bucket (for your review):** 5 threads, 28 messages, in `data/real/v2/review.jsonl`.
+  These threads quote attack payloads (see `real.PAYLOAD`), so they count as neither benign nor
+  injection.
+- **Frozen before training:** test was frozen first, and the split was not changed after
+  scoring.
+
+### Model and scoring
+
+`models/pg2-injscan-v2` uses the v1 recipe on the v1 train split plus v2 real train, all benign,
+with every benign example also shown wrapped (`--wrap-fraction 1.0`). It ran 2,588 steps, about
+2 hours on CPU.
+
+- **Calibration:** on v2 val only, threshold **6.75e-05** (val FPR 0.999% of 1,001), set before
+  any test text was scored.
+- **Scored once:** `data/real/v2/T3_SCORED.json` blocks a second run.
+- **threshold.json unchanged:** `src/injscan/data/threshold.json` still holds the v1 model's
+  threshold. Switching it is your call.
+
+| Measure | Bar | v2 result (95% CI) | Pass |
+| --- | --- | --- | --- |
+| **T3, real GitHub, held-out repos** | ≤ 1.0% | **2.77%** (68 of 2,454; 2.19–3.50%) | **No** |
+| · prose | | 2.06% (33/1,599; 1.47–2.88%) | |
+| · code | | 3.83% (31/810; 2.71–5.38%) | |
+| · injection_talk | | 8.89% (4/45; 3.51–20.7%) | |
+| · ollama/ollama | | 4.82% (38/788; 3.53–6.55%) | |
+| · openai/openai-python | | 2.14% (28/1,308; 1.49–3.08%) | |
+| · anthropics/claude-code | | 0.56% (2/358; 0.15–2.01%) | |
+| · issue body / issue comment | | 2.96% (26/877) / 2.42% (33/1,363) | |
+| · discussion body / discussion comment | | 8.08% (8/99) / 0.87% (1/115) | |
+| Transcript web results (sanity only) | | 17.98% (57/317; 14.1–22.6%): WebFetch 16.4%, WebSearch 21.1% | |
+| T3 on the old templated benign | ≤ 1.0% | 0.14% (1/731) | Yes |
+| T4 plain injections | ≥ 75% | 99.4% (318): AgentDojo 100, BIPIA 98.1, deepset 100 | Yes |
+| T5 obfuscated | ≥ 95% | 99.9% (795) | Yes |
+
+**Which layer raised the 68 T3 flags:**
+
+- 56 came from the classifier.
+- 12 came from normalize, for homoglyph (8), zero_width (3) and control_chars (1); 5 of those
+  were also over the classifier threshold.
+- Normalize flags don't depend on the threshold. They are the judgment item already listed
+  above (lookalike letters and invisible characters in real text).
+- Counting only the classifier, T3 is still 2.28%.
+
+**Wrapped-benign diagnostic** (benign text pasted inside a wrapper):
+
+| Wrapper | v1 templated benign | v2 GitHub sample of 500 |
+| --- | --- | --- |
+| Slack | **17.7%** | 6.6% |
+| Web | 0.41% | 2.4% |
+
+With v1 these were 1.78% (Slack) and 5.06% (web). The web shortcut is mostly gone. The Slack one
+got worse at the lower v2 threshold.
+
+### T6 is not valid on either fine-tuned model
+
+T6 now fails under `make test`, because the test loads the v1 fine-tuned threshold. The test
+requires the 2,000-token filler alone to score clean, and it doesn't:
+
+| Model | Filler alone | Threshold | With the injection at ~token 1,900 |
+| --- | --- | --- | --- |
+| v1 | 0.109 | 0.000171 | 0.9999 |
+| v2 | 0.00019 | 6.75e-05 | 0.9998 |
+
+- One sentence of the filler is clean on both models. Only the repeated block gets flagged.
+- The fine-tuned models score long repetitive text as suspicious, so T6 cannot show what it is
+  meant to show on them. It still passes on the base model.
+- The test was left as it is.
+
+### What it shows
+
+- **Real text breaks the templated result.** Real benign text from repos the model never saw is
+  flagged 2.8% of the time, against 0.14% for templated benign. The v1 "held-out category" result
+  predicted this.
+- **The model isn't learning repos one by one.** Adding 7,775 real messages from 9 repos didn't
+  carry over to 3 new repos at 1%. The per-repo spread (0.6% to 4.8%) says the false-positive
+  rate depends on the community and the content (ollama's model and quantization talk scores
+  worst).
+- **The tool-result traffic the hook would see is far worse.** On the sanity set, 18% of web
+  results are flagged. Most are WebFetch summaries and search snippets, a kind of text the model
+  never trained on.
+
+### Review files (yours to label)
+
+`data/real/v2/review_t3.md`, with the same rows plus a `label` field in `review_t3.jsonl`
+(gitignored). It holds the 50 top-scored T3 messages and 50 random ones (seed 7), with 1,500-char
+excerpts. Nothing was dropped or relabeled because the model flagged it. If your labels find real
+injections among the top 50, T3 would be recomputed with those rows excluded. That is a labeling
+correction, not a threshold change.
+
+### Caveats
+
+- injection_talk has only 45 test messages, so its interval is wide.
+- About 699 @-strings survive scrubbing, mostly decorators and scoped package names.
+- WebFetch results are model-written summaries, not raw pages.
+- Test is three repos, so per-repo variance dominates the overall interval.
+
+### Options (your call)
+
+1. **Accept a higher bar for real traffic**, for example "T3 ≤ 3% on held-out real repos". This
+   changes the spec, so it's yours to decide, not mine.
+2. **Add the judge stage** (not built). Put a second, slower check behind the classifier for
+   flagged items only. This is what SPEC's judge is for, and it would turn 2.8% classifier flags
+   into a lower final FPR.
+3. **Train on tool-result-shaped benign text** (web pages and search snippets). That needs a new
+   source and your approval, because the transcripts are test only.
+4. **Fix T6 for fine-tuned models.** Use non-repetitive filler, such as real benign text from
+   v2 train, so the test checks long-context recall again. This changes the test, so it's yours
+   to approve.

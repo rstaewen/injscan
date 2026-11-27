@@ -45,7 +45,8 @@ def build_rows(results: list[dict], transcripts: list[dict], test_target: int = 
         text = real.scrub(r["text"])[:real.MAX_CHARS]
         row = {"id": f"web:{r['sha256']}", "source": "web", "kind": r["tool"].lower(),
                "domain": r.get("domain") or "?", "link_domains": r.get("link_domains") or [],
-               "url": r.get("url"), "qid": r.get("qid"), "query": r.get("query"), "batch": r.get("batch"),
+               "url": r.get("url"), "qid": r.get("qid"), "query": r.get("query"),
+               "query_source": r.get("query_source"), "batch": r.get("batch"),
                "heldout_repo": links_heldout_repo(r), "label": 0, "text": text}
         if real.quotes_payload(r["text"]):
             review.append({**row, "split": "review"})

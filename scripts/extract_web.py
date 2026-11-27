@@ -42,7 +42,9 @@ def events(path):
 
 def main(session_dir, sanity_path, queries_path, out):
     sanity = {json.loads(l)["sha256"] for l in open(sanity_path)}
-    qid_of = {json.loads(l)["query"]: json.loads(l)["qid"] for l in open(queries_path)}
+    qs = [json.loads(l) for l in open(queries_path)]
+    qid_of = {q["query"]: q["qid"] for q in qs}
+    qsrc = {q["qid"]: q["source"] for q in qs}
     calls, seen, rows, batches = Counter(), set(), [], Counter()
     for path in sorted(Path(session_dir, "subagents").glob("agent-*.jsonl")):
         evs = list(events(path))
@@ -98,6 +100,8 @@ def main(session_dir, sanity_path, queries_path, out):
                 q = next((sq for sq, st in search_urls if url and url in st), None)
                 r.update(query=q, qid=qid_of.get(q), url=url, domain=domain(url),
                          prompt=inp.get("prompt"), link_domains=[domain(url)])
+    for r in rows:
+        r["query_source"] = qsrc.get(r.get("qid"))
     out = Path(out)
     out.parent.mkdir(parents=True, exist_ok=True)
     with out.open("w") as f:

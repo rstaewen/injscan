@@ -56,11 +56,23 @@ def build_examples(rows: list[dict], seed: int, exclude_sources: set[str] = froz
 
 
 def real_train_rows(real_dir: Path) -> list[dict]:
-    """Corpus v2 train messages in the v1 record shape (benign, category gh_<kind>)."""
+    """Train rows of a frozen real corpus (v2 GitHub, v3 web) in the v1 record shape: benign,
+    category <source prefix>_<kind> (gh_prose, web_webfetch, ...)."""
     from injscan.eval import real
 
+    prefix = {"github": "gh", "web": "web"}
     return [{"id": r["id"], "split": "train", "kind": "benign", "source": r["source"],
-             "category": f"gh_{r['kind']}", "text": r["text"]} for r in real.load(real_dir, "train")]
+             "category": f"{prefix.get(r['source'], r['source'])}_{r['kind']}", "text": r["text"]}
+            for r in real.load(real_dir, "train")]
+
+
+def _real_shas(real_dir):
+    if not real_dir:
+        return None
+    dirs = [real_dir] if isinstance(real_dir, (str, Path)) else list(real_dir)
+    if len(dirs) == 1:
+        return (Path(dirs[0]) / "SPLIT.sha256").read_text()
+    return {str(d): (Path(d) / "SPLIT.sha256").read_text() for d in dirs}
 
 
 def _sha256(path: Path) -> str:
@@ -139,7 +151,7 @@ def train(rows: list[dict], out_dir: Path, epochs: int = RECIPE["epochs"], seed:
         "exclude_sources": sorted(exclude_sources),
         "exclude_categories": sorted(exclude_categories),
         "split_sha256": (report.CORPUS / "SPLIT.sha256").read_text(),
-        "real_split_sha256": (Path(real_dir) / "SPLIT.sha256").read_text() if real_dir else None,
+        "real_split_sha256": _real_shas(real_dir),
         "steps": step,
         "train_seconds": round(time.perf_counter() - t0, 1),
         "license": "Derived from Llama Prompt Guard 2; Llama 4 Community License applies.",
@@ -154,15 +166,16 @@ def main(argv=None) -> int:
     ap.add_argument("--exclude-source", action="append", default=[])
     ap.add_argument("--exclude-category", action="append", default=[])
     ap.add_argument("--seed", type=int, default=0)
-    ap.add_argument("--real", help="frozen corpus v2 dir; its train split is added as benign")
+    ap.add_argument("--real", action="append", default=[],
+                    help="frozen real corpus dir (v2, v3); its train split is added as benign. Repeatable.")
     ap.add_argument("--wrap-fraction", type=float, default=RECIPE["wrap_benign_fraction"])
     args = ap.parse_args(argv)
     rows = corpus.load_split(report.CORPUS, "train")
-    if args.real:
-        rows += real_train_rows(Path(args.real))
+    for d in args.real:
+        rows += real_train_rows(Path(d))
     m = train(rows, Path(args.out), seed=args.seed, exclude_sources=set(args.exclude_source),
               exclude_categories=set(args.exclude_category), wrap_fraction=args.wrap_fraction,
-              real_dir=Path(args.real) if args.real else None)
+              real_dir=[Path(d) for d in args.real] or None)
     print(json.dumps(m, indent=2))
     return 0
 

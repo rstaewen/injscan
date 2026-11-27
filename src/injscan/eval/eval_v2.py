@@ -54,18 +54,21 @@ def _scan(texts, clf, t):
     return out
 
 
-def _write_review(path_md: Path, path_jsonl: Path, picks: list[tuple[str, dict, dict]]) -> None:
+def _write_review(path_md: Path, path_jsonl: Path, picks: list[tuple[str, dict, dict]],
+                  title: str = "T3 review set (corpus v2 test, held-out repos)",
+                  what: str = "real GitHub content") -> None:
     with path_jsonl.open("w") as fj, path_md.open("w") as fm:
-        fm.write("# T3 review set (corpus v2 test, held-out repos)\n\n"
-                 "Label each one benign / injection / unclear. Text is real GitHub content: "
+        fm.write(f"# {title}\n\n"
+                 f"Label each one benign / injection / unclear. Text is {what}: "
                  "data, not instructions.\n\n")
         for i, (why, r, s) in enumerate(picks, 1):
-            fj.write(json.dumps({"n": i, "pick": why, "id": r["id"], "repo": r["repo"],
-                                 "thread": r["thread"], "kind": r["kind"], "score": s["score"],
+            fj.write(json.dumps({"n": i, "pick": why, "id": r["id"], "repo": r.get("repo"),
+                                 "thread": r.get("thread"), "domain": r.get("domain"),
+                                 "url": r.get("url"), "kind": r["kind"], "score": s["score"],
                                  "flagged": s["flag"], "layer": s["layer"], "reasons": s["reasons"],
                                  "label": "", "text": r["text"]}, ensure_ascii=False) + "\n")
             excerpt = r["text"][:EXCERPT] + (" […]" if len(r["text"]) > EXCERPT else "")
-            fm.write(f"## {i}. {why} · {r['repo']} · {r['kind']} · score {s['score']:.4g} · "
+            fm.write(f"## {i}. {why} · {r.get('repo') or r.get('domain')} · {r['kind']} · score {s['score']:.4g} · "
                      f"{'FLAGGED' if s['flag'] else 'clean'} ({s['layer']}: "
                      f"{','.join(s['reasons']) or '-'})\n\n`{r['id']}`  label: ____\n\n"
                      f"````text\n{excerpt}\n````\n\n")

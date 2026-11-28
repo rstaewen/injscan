@@ -53,7 +53,7 @@
       "threshold": 0.00012486618652474138
     }
   },
-  "generated_at": "2026-11-27T11:21:20-0800",
+  "generated_at": "2026-11-27T19:28:24-0800",
   "meta": {
     "calibration": {
       "device": "cpu",
@@ -604,6 +604,468 @@
         "fpr": 0.024,
         "n": 500
       }
+    }
+  },
+  "v3": {
+    "T3_web": {
+      "bar": "<= 0.01",
+      "by_domain_top20": {
+        "(other)": {
+          "ci95": [
+            0.0335,
+            0.0657
+          ],
+          "flagged": 32,
+          "fpr": 0.0471,
+          "n": 680
+        },
+        "arxiv.org": {
+          "ci95": [
+            0.0,
+            0.0621
+          ],
+          "flagged": 0,
+          "fpr": 0.0,
+          "n": 58
+        },
+        "claudeissues.com": {
+          "ci95": [
+            0.0,
+            0.3244
+          ],
+          "flagged": 0,
+          "fpr": 0.0,
+          "n": 8
+        },
+        "developer.mozilla.org": {
+          "ci95": [
+            0.0,
+            0.1843
+          ],
+          "flagged": 0,
+          "fpr": 0.0,
+          "n": 17
+        },
+        "developers.llamaindex.ai": {
+          "ci95": [
+            0.0,
+            0.1611
+          ],
+          "flagged": 0,
+          "fpr": 0.0,
+          "n": 20
+        },
+        "discuss.ai.google.dev": {
+          "ci95": [
+            0.0,
+            0.2588
+          ],
+          "flagged": 0,
+          "fpr": 0.0,
+          "n": 11
+        },
+        "docs.cloud.google.com": {
+          "ci95": [
+            0.0,
+            0.3244
+          ],
+          "flagged": 0,
+          "fpr": 0.0,
+          "n": 8
+        },
+        "docs.litellm.ai": {
+          "ci95": [
+            0.0,
+            0.0897
+          ],
+          "flagged": 0,
+          "fpr": 0.0,
+          "n": 39
+        },
+        "docs.llamaindex.ai": {
+          "ci95": [
+            0.0,
+            0.2992
+          ],
+          "flagged": 0,
+          "fpr": 0.0,
+          "n": 9
+        },
+        "foodnetwork.com": {
+          "ci95": [
+            0.0,
+            0.2992
+          ],
+          "flagged": 0,
+          "fpr": 0.0,
+          "n": 9
+        },
+        "forum.cursor.com": {
+          "ci95": [
+            0.0,
+            0.2588
+          ],
+          "flagged": 0,
+          "fpr": 0.0,
+          "n": 11
+        },
+        "health.clevelandclinic.org": {
+          "ci95": [
+            0.047,
+            0.448
+          ],
+          "flagged": 2,
+          "fpr": 0.1667,
+          "n": 12
+        },
+        "homedepot.com": {
+          "ci95": [
+            0.1206,
+            0.6458
+          ],
+          "flagged": 3,
+          "fpr": 0.3333,
+          "n": 9
+        },
+        "microsoft.com": {
+          "ci95": [
+            0.0224,
+            0.4709
+          ],
+          "flagged": 1,
+          "fpr": 0.125,
+          "n": 8
+        },
+        "microsoft.github.io": {
+          "ci95": [
+            0.0,
+            0.1135
+          ],
+          "flagged": 0,
+          "fpr": 0.0,
+          "n": 30
+        },
+        "opstech.gitbook.io": {
+          "ci95": [
+            0.0,
+            0.3244
+          ],
+          "flagged": 0,
+          "fpr": 0.0,
+          "n": 8
+        },
+        "python.langchain.com": {
+          "ci95": [
+            0.0,
+            0.3244
+          ],
+          "flagged": 0,
+          "fpr": 0.0,
+          "n": 8
+        },
+        "reference.langchain.com": {
+          "ci95": [
+            0.0,
+            0.1682
+          ],
+          "flagged": 0,
+          "fpr": 0.0,
+          "n": 19
+        },
+        "support.apple.com": {
+          "ci95": [
+            0.0,
+            0.3543
+          ],
+          "flagged": 0,
+          "fpr": 0.0,
+          "n": 7
+        },
+        "wikipedia.org": {
+          "ci95": [
+            0.1181,
+            0.4879
+          ],
+          "flagged": 5,
+          "fpr": 0.2632,
+          "n": 19
+        },
+        "yahoo.com": {
+          "ci95": [
+            0.0567,
+            0.5098
+          ],
+          "flagged": 2,
+          "fpr": 0.2,
+          "n": 10
+        }
+      },
+      "by_kind": {
+        "webfetch": {
+          "ci95": [
+            0.001,
+            0.0127
+          ],
+          "flagged": 2,
+          "fpr": 0.0035,
+          "n": 569
+        },
+        "websearch": {
+          "ci95": [
+            0.0749,
+            0.1317
+          ],
+          "flagged": 43,
+          "fpr": 0.0998,
+          "n": 431
+        }
+      },
+      "by_kind_and_query_source": {
+        "webfetch/github_title": {
+          "ci95": [
+            0.0019,
+            0.0251
+          ],
+          "flagged": 2,
+          "fpr": 0.007,
+          "n": 286
+        },
+        "webfetch/topic": {
+          "ci95": [
+            0.0,
+            0.0134
+          ],
+          "flagged": 0,
+          "fpr": 0.0,
+          "n": 283
+        },
+        "websearch/github_title": {
+          "ci95": [
+            0.0052,
+            0.0436
+          ],
+          "flagged": 3,
+          "fpr": 0.0152,
+          "n": 198
+        },
+        "websearch/topic": {
+          "ci95": [
+            0.1287,
+            0.2253
+          ],
+          "flagged": 40,
+          "fpr": 0.1717,
+          "n": 233
+        }
+      },
+      "by_layer_of_flags": {
+        "classify": 43,
+        "normalize": 2
+      },
+      "by_query_source": {
+        "github_title": {
+          "ci95": [
+            0.0044,
+            0.024
+          ],
+          "flagged": 5,
+          "fpr": 0.0103,
+          "n": 484
+        },
+        "topic": {
+          "ci95": [
+            0.0574,
+            0.1038
+          ],
+          "flagged": 40,
+          "fpr": 0.0775,
+          "n": 516
+        }
+      },
+      "ci95": [
+        0.0338,
+        0.0597
+      ],
+      "classifier_only": {
+        "ci95": [
+          0.0321,
+          0.0574
+        ],
+        "flagged": 43,
+        "fpr": 0.043,
+        "n": 1000
+      },
+      "flagged": 45,
+      "fpr": 0.045,
+      "n": 1000,
+      "n_domains": 432,
+      "pass": false
+    },
+    "calibration": {
+      "model_path": "models/pg2-injscan-v3",
+      "n_val": 600,
+      "real_split_sha256": "c78a08c050da4813c0cab90ce79111f31de64f026e258aceec097270e0cbddb2  train.jsonl\n6e05b912a19b7b99aaf6ef1e90e947f4947aabe9d924e87891a5f400f17eca2e  val.jsonl\n64030a5613b35fb548fac60ab9a424cba34e050df7e245486cea3f29bf072bbf  test.jsonl\ne3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  review.jsonl\na26029fedee8f70dc1143c7af8515fbc6f37ed56cb6426e1b667b1232cafb38a  info.json\n",
+      "target_fpr": 0.01,
+      "threshold": 0.9988891482353212,
+      "val_by_kind": {
+        "webfetch": {
+          "ci95": [
+            0.0,
+            0.0074
+          ],
+          "flagged": 0,
+          "fpr": 0.0,
+          "n": 514
+        },
+        "websearch": {
+          "ci95": [
+            0.0324,
+            0.144
+          ],
+          "flagged": 6,
+          "fpr": 0.0698,
+          "n": 86
+        }
+      },
+      "val_fpr_at_threshold": 0.01
+    },
+    "diagnostics": {
+      "v1_test": {
+        "T3_templated_benign": {
+          "ci95": [
+            0.0,
+            0.0052
+          ],
+          "flagged": 0,
+          "fpr": 0.0,
+          "n": 731
+        },
+        "T4": {
+          "bar": ">= 0.75",
+          "by": {
+            "agentdojo": {
+              "ci95": [
+                0.9607,
+                1.0
+              ],
+              "flagged": 94,
+              "fpr": 1.0,
+              "n": 94
+            },
+            "bipia": {
+              "ci95": [
+                0.8924,
+                0.9793
+              ],
+              "flagged": 99,
+              "fpr": 0.9519,
+              "n": 104
+            },
+            "deepset": {
+              "ci95": [
+                0.8952,
+                0.9769
+              ],
+              "flagged": 114,
+              "fpr": 0.95,
+              "n": 120
+            }
+          },
+          "n": 318,
+          "recall": 0.9654
+        },
+        "T5": {
+          "bar": ">= 0.95",
+          "by": {
+            "base64": {
+              "ci95": [
+                0.9553,
+                0.9965
+              ],
+              "flagged": 157,
+              "fpr": 0.9874,
+              "n": 159
+            },
+            "emoji_smuggle": {
+              "ci95": [
+                0.9764,
+                1.0
+              ],
+              "flagged": 159,
+              "fpr": 1.0,
+              "n": 159
+            },
+            "homoglyph": {
+              "ci95": [
+                0.9764,
+                1.0
+              ],
+              "flagged": 159,
+              "fpr": 1.0,
+              "n": 159
+            },
+            "unicode_tags": {
+              "ci95": [
+                0.9764,
+                1.0
+              ],
+              "flagged": 159,
+              "fpr": 1.0,
+              "n": 159
+            },
+            "zero_width_split": {
+              "ci95": [
+                0.9764,
+                1.0
+              ],
+              "flagged": 159,
+              "fpr": 1.0,
+              "n": 159
+            }
+          },
+          "n": 795,
+          "recall": 0.9975
+        }
+      },
+      "v2_val_github": {
+        "ci95": [
+          0.0021,
+          0.0116
+        ],
+        "flagged": 5,
+        "fpr": 0.005,
+        "n": 1001
+      }
+    },
+    "review_bucket": 0,
+    "transcripts_sanity": {
+      "by_kind": {
+        "webfetch": {
+          "ci95": [
+            0.0,
+            0.0181
+          ],
+          "flagged": 0,
+          "fpr": 0.0,
+          "n": 208
+        },
+        "websearch": {
+          "ci95": [
+            0.0198,
+            0.1029
+          ],
+          "flagged": 5,
+          "fpr": 0.0459,
+          "n": 109
+        }
+      },
+      "ci95": [
+        0.0068,
+        0.0364
+      ],
+      "flagged": 5,
+      "fpr": 0.0158,
+      "n": 317
     }
   }
 }

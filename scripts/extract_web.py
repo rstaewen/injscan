@@ -16,6 +16,7 @@ from collections import Counter
 from pathlib import Path
 from urllib.parse import urlparse
 
+TOOL_ERRORS = ("The server returned HTTP", "The safety check for domain")  # tool notices, not page text
 TAG = re.compile(r"injscan-web-batch-(\d{3})")
 
 
@@ -75,7 +76,7 @@ def main(session_dir, sanity_path, queries_path, out):
                     text = text_of(b.get("content")).strip()
                     if name == "WebSearch":
                         search_urls.append((inp.get("query", ""), text))
-                    if b.get("is_error") or len(text) < 40:
+                    if b.get("is_error") or len(text) < 40 or text.startswith(TOOL_ERRORS):
                         calls[name + "_error"] += 1
                         continue
                     h = hashlib.sha256(text.encode()).hexdigest()
@@ -100,6 +101,18 @@ def main(session_dir, sanity_path, queries_path, out):
                 q = next((sq for sq, st in search_urls if url and url in st), None)
                 r.update(query=q, qid=qid_of.get(q), url=url, domain=domain(url),
                          prompt=inp.get("prompt"), link_domains=[domain(url)])
+    stray = [r for r in rows if r.get("qid") is None]
+    calls["stray_fetch_dropped"] = len(stray)
+    rows = [r for r in rows if r.get("qid") is not None]
+    per_q, kept = Counter(), []
+    for r in rows:  # spec: at most 2 fetches per query; extras (agent over-fetching) are dropped
+        if r["tool"] == "WebFetch":
+            per_q[r["qid"]] += 1
+            if per_q[r["qid"]] > 2:
+                calls["over_limit_fetch_dropped"] += 1
+                continue
+        kept.append(r)
+    rows = kept
     for r in rows:
         r["query_source"] = qsrc.get(r.get("qid"))
     out = Path(out)

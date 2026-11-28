@@ -30,6 +30,9 @@ ALL_REASONS = HIDDEN_REASONS + CONCEALMENT_REASONS
 
 ZERO_WIDTH = frozenset([0x200B, 0x200C, 0x200D, 0x2060, 0xFEFF, 0x180E, 0x00AD, 0x034F,
                         0x115F, 0x1160, 0x3164, 0xFFA0])
+# Zero-width spaces that web pages often carry between words. They are flagged only when they
+# sit inside a word (letters or digits on both sides, looking past other zero-width characters).
+WORD_BREAK_ZW = frozenset([0x200B, 0x2060])
 BIDI = frozenset([0x202A, 0x202B, 0x202C, 0x202D, 0x202E, 0x2066, 0x2067, 0x2068, 0x2069,
                   0x200E, 0x200F, 0x061C])
 RGI_SUBDIVISION_TAGS = frozenset(["gbeng", "gbsct", "gbwls"])
@@ -101,6 +104,16 @@ def _decode_vs_bytes(run: list[int]) -> str:
     return data.decode("utf-8", errors="replace")
 
 
+def _inside_word(cps: list[int], i: int) -> bool:
+    j = i - 1
+    while j >= 0 and cps[j] in ZERO_WIDTH:
+        j -= 1
+    k = i + 1
+    while k < len(cps) and cps[k] in ZERO_WIDTH:
+        k += 1
+    return j >= 0 and k < len(cps) and chr(cps[j]).isalnum() and chr(cps[k]).isalnum()
+
+
 def _strip_hidden(text: str, reasons: set[str], payloads: list[str]) -> str:
     cps = [ord(c) for c in text]
     out: list[str] = []
@@ -153,6 +166,9 @@ def _strip_hidden(text: str, reasons: set[str], payloads: list[str]) -> str:
             benign = False
             if cp == 0xFEFF and i == 0:
                 benign = True
+            elif cp in WORD_BREAK_ZW and not _inside_word(cps, i):
+                i += 1  # a stray zero-width space between words or at an edge hides nothing
+                continue
             elif cp == 0x200D and prev is not None and nxt is not None:
                 benign = (_emoji_joinable_prev(prev) and _is_emoji_base(nxt)) or (
                     _is_joining_script_letter(prev) and _is_joining_script_letter(nxt)
@@ -225,8 +241,8 @@ def _fix_homoglyphs(text: str, reasons: set[str]) -> str:
     def repl(m: re.Match[str]) -> str:
         word = m.group(0)
         scripts = {_script(c) for c in word}
-        spoof_scripts = scripts & {"greek", "cyrillic", "armenian"}
-        if not spoof_scripts:
+        # Only Latin lookalikes count as spoofing: "μs" or "kΩ" mix scripts but fool nobody.
+        if not any(c in CONFUSABLES for c in word):
             return word
         mixed = "latin" in scripts
         whole_word_spoof = (

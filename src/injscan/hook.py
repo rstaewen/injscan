@@ -20,7 +20,7 @@ import time
 from pathlib import Path
 from urllib.parse import urlparse
 
-from injscan import contract
+from injscan import contract, harness
 
 MATCHER = (
     r"^(WebFetch|WebSearch|mcp__.+__(slack_(read|search)[a-z_]*|[a-z_]*(mail|inbox|email)[a-z_]*|"
@@ -82,6 +82,7 @@ def handle(raw: str, scan) -> dict | None:
         tool = str(event.get("tool_name", "?"))[:80]
         parts: list[tuple[str | None, str]] = []
         _strings(event.get("tool_response"), parts)
+        parts = [(k, harness.strip(tool, v)) for k, v in parts]
         content = [v for k, v in parts if k not in KEEP_KEYS]
         text = "\n".join(v for _, v in parts)  # metadata is scanned too, it just stays visible
     except Exception:  # noqa: BLE001

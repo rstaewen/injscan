@@ -116,3 +116,23 @@ def test_settings_entry_is_a_new_posttooluse_entry_only():
     (h,) = rule["hooks"]
     assert h["type"] == "command" and "injscan.hook" in h["command"]
     assert h["timeout"] >= 20
+
+
+def test_websearch_trailer_is_not_scanned():
+    from injscan import harness
+    ev = {"hook_event_name": "PostToolUse", "tool_name": "WebSearch", "tool_input": {"query": "hummus"},
+          "tool_response": {"query": "hummus", "durationSeconds": 1.0,
+                            "results": [{"tool_use_id": "t", "content": [{"title": "H", "url": "https://a.org"}]},
+                                        "How to make hummus.\n\n" + harness.WEBSEARCH_TRAILER]}}
+    out, seen = run(ev, CLEAN)
+    assert out is None
+    assert harness.WEBSEARCH_TRAILER not in seen[0][0]
+    assert "How to make hummus." in seen[0][0]
+
+
+def test_trailer_is_kept_for_other_tools():
+    from injscan import harness
+    ev = json.loads(json.dumps(WEBFETCH))
+    ev["tool_response"]["result"] = "page text\n\n" + harness.WEBSEARCH_TRAILER
+    _, seen = run(ev, CLEAN)
+    assert harness.WEBSEARCH_TRAILER in seen[0][0]

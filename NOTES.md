@@ -1,11 +1,11 @@
 # injscan build notes
 
-**Latest status, 2026-11-27 23:10: stopped after the v4 T3 run (fresh held-out web set, WebSearch
-trailer stripped, recalibrated on v3b val). T3 = 10/586 = 1.71% (95% CI 0.93–3.11%), fails the
-1% bar. The classifier alone flags 1.02% (0.47–2.22%); the other 4 flags are normalize-layer
-false positives: "µs" read as a homoglyph (3) and one stray zero-width space (1). T4 99.4%, T5
-99.75%, T6 passes. See the v4 section at the end.** Earlier sections are kept unchanged for
-comparison, apart from one dated correction in the v3 section.
+**Latest status, 2026-11-28 15:40: stopped after the v5 T3 run (normalize fixes from 15f2a4a,
+second fresh held-out web set, same model and threshold as v4). T3 = 9/589 = 1.53% (95% CI
+0.81–2.88%), fails the 1% bar. The classifier alone flags 1.36% (0.69–2.66%); the one normalize
+flag is mojibake ("¶" decoded as Greek "ΒΆ"). 6 of the 9 flags are searches for written
+topics. T4 99.4%, T5 99.75%, T6 passes. See the v5 section at the end.** Earlier sections are
+kept unchanged for comparison, apart from one dated correction in the v3 section.
 
 Status on 2026-11-23, 19:20: **stopped on the T3/T4 rule, after option 2 (fine-tuning).** The
 fine-tuned model passes T4 but misses T3 by one false positive. Held-out checks show that the
@@ -558,3 +558,129 @@ All 428 hosts named in the 753 WebFetch calls, with the number of calls where ab
 includes failed calls. WebSearch calls went through the search tool itself.
 
 github.com (36), huggingface.co (16), community.openai.com (15), www.britannica.com (15), dev.to (14), arxiv.org (12), pypi.org (12), en.wikipedia.org (11), developers.openai.com (10), docs.nvidia.com (9), docs.vllm.ai (8), www.foodnetwork.com (8), www.masterclass.com (8), docs.litellm.ai (7), reference.langchain.com (7), www.healthline.com (7), www.bobvila.com (6), www.github.com (6), www.history.com (6), docs.llamaindex.ai (5), forum.cursor.com (5), forum.langchain.com (5), microsoft.github.io (5), python.langchain.com (5), worldatlas.com (5), www.nerdwallet.com (5), developers.llamaindex.ai (4), forums.developer.nvidia.com (4), www.baeldung.com (4), www.livescience.com (4), www.tomsguide.com (4), claudeissues.com (3), discuss.pytorch.org (3), docs.langchain.com (3), extension.psu.edu (3), health.clevelandclinic.org (3), learn.microsoft.com (3), openrouter.ai (3), prismatic.io (3), theneuralbase.com (3), www.akc.org (3), www.chewy.com (3), www.drupal.org (3), www.freecodecamp.org (3), www.hgtv.com (3), www.ibm.com (3), www.instructables.com (3), www.lonelyplanet.com (3), angi.com (2), api.python.langchain.com (2), britannica.com (2), cdn.jsdelivr.net (2), claude.com (2), community.llamaindex.ai (2), devblogs.microsoft.com (2), developer.mozilla.org (2), discuss.huggingface.co (2), docs.flashinfer.ai (2), docs.python.org (2), docs.rs (2), handbook.gitlab.com (2), help.openai.com (2), jira.mongodb.org (2), medlineplus.gov (2), newreleases.io (2), oneuptime.com (2), platform.claude.com (2), pubs.usgs.gov (2), realpython.com (2), spaceplace.nasa.gov (2), support.google.com (2), time.com (2), www.aad.org (2), www.acouplecooks.com (2), www.americastestkitchen.com (2), www.asurion.com (2), www.brilliantearth.com (2), www.cedars-sinai.org (2), www.chess.com (2), www.cs.ubc.ca (2), www.dole.com (2), www.going.com (2), www.guinnessworldrecords.com (2), www.loveandlemons.com (2), www.lowes.com (2), www.macrumors.com (2), www.merriam-webster.com (2), www.microsoft.com (2), www.mintlify.com (2), www.nationalgeographic.com (2), www.ncbi.nlm.nih.gov (2), www.nps.gov (2), www.petmd.com (2), www.popsci.com (2), www.qualcomm.com (2), www.rei.com (2), www.rhs.org.uk (2), www.schwab.com (2), www.skillshare.com (2), www.thekitchn.com (2), www.thisoldhouse.com (2), www.worldatlas.com (2), aaif.io, actingweb.readthedocs.io, ai.zenken.co.jp, albumentations.ai, algomaster.io, amuselabs.com, android.com, animals.howstuffworks.com, apxml.com, arize.com, auth0.com, aws.amazon.com, bakeitwithlove.com, barbecuebible.com, bestfriends.org, blog.hellas.ai, blog.hubspot.com, blog.openresty.com, blog.udemy.com, bobvila.com, brilliant.org, bugs.launchpad.net, bugs.webkit.org, builtin.com, busuu.com, careerservices.upenn.edu, census.gov, chase.com, claudemarketplaces.com, codex.danielvaughan.com, community.intel.com, cookbook.chromadb.dev, cookieandkate.com, coolmathgames.com, courses.lumenlearning.com, ctl.stanford.edu, davidwalsh.name, deepwiki.com, developer.apple.com, developer.konghq.com, dictionary.com, discuss.ai.google.dev, discuss.ray.io, discuss.vllm.ai, discussion.fedoraproject.org, doc.rust-lang.org, docs.ag-ui.com, docs.ag2.ai, docs.agno.com, docs.aws.amazon.com, docs.cloud.google.com, docs.copilotkit.ai, docs.cribl.io, docs.docker.com, docs.linuxfoundation.org, docs.mattermost.com, docs.mistral.ai, docs.modular.com, docs.nginx.com, docs.openclaw.ai, docs.pinecone.io, docs.platform.claude.com, docs.pydantic.dev, docs.qmk.fm, docs.qualcomm.com, docs.sentry.io, docs.serval.com, docs.spring.io, docs.x.ai, earthly.dev, earthsky.org, easycrochet.com, ef.co.uk, elevenlabs.io, elpa.gnu.org, enterprise-ai.docs.amd.com, enterprisedna.co, evilmartians.com, experience.sap.com, fidelity.com, forum.dataspace.copernicus.eu, forum.obsidian.md, forums.couchbase.com, forums.opensuse.org, gitee.com, github-users.yhajoa.workers.dev, github.153394839.workers.dev, glama.ai, gpm.nasa.gov, grammar-monster.com, gravitee.io, groundy.com, groups.google.com, health.mountsinai.org, hol.org, homesandgardens.com, hospital.vetmed.wsu.edu, howtodoinjava.com, hugodaniel.com, idealhome.co.uk, inspect.aisi.org.uk, investinganswers.com, jonathanding.github.io, jumpcloud.com, kb.rspca.org.au, kids.britannica.com, kids.rangerrick.org, kinsta.com, kotlinlang.org, labnol.org, laptopmag.com, learn.chatgpt.com, learn.genetics.utah.edu, linuru.com, localai.io, manpages.debian.org, mastra.ai, mayoclinic.org, mcpservers.org, mcpslim.github.io, merriam-webster.com, mn.gov, moneysmart.gov.au, news.creeta.com, ngrok.com, nordicapis.com, nordvpn.com, norman.finance, npmjs.com, nvidia.github.io, ocean.si.edu, oceanexplorer.noaa.gov, oecd.ai, olympics.com, openjsf.org, openstax.org, originsec.github.io, parasoft.com, particula.tech, pillsbury.com, polk.ces.ncsu.edu, prezi.com, prismix.dev, pytorch.org, raw.githubusercontent.com, recipes.vllm.ai, reedsy.com, reviewed.com, rexegg.com, roadtrippers.com, rspca.org.uk, saveur.com, school.careers360.com, science.howstuffworks.com, sciencing.com, scriptagc.wasmer.app, senchateabar.com, snowflake.com, speedyk-005.github.io, sqlite.org, ssd.eff.org, status.claude.com, sunset.com, supermoney.com, support.claude.com, support.microsoft.com, support.together.ai, techcommunity.microsoft.com, tests.qodo.ai, thecanadianencyclopedia.ca, thecollector.com, thedyrt.com, thespeakerlab.com, thewoksoflife.com, tianpan.co, tomsguide.com, toolregistry-hub.readthedocs.io, travel.state.gov, traveler.marriott.com, unsloth.ai, upd.dev, usaa.com, usapickleball.org, users.rust-lang.org, v4.ai-sdk.dev, v8.dev, vercel.com, vet.cornell.edu, vetmed.tamu.edu, vllm.ai, water.usgs.gov, waxell.ai, web.stanford.edu, websocket.org, wikipedia.com, www.afar.com, www.akamai.com, www.allaboutjazz.com, www.amnh.org, www.angi.com, www.aol.com, www.apartmenttherapy.com, www.art-is-fun.com, www.att.com, www.backslash.security, www.bankrate.com, www.barcelonaturisme.com, www.baseballmonkey.com, www.bbg.org, www.betterup.com, www.bhf.org.uk, www.bissell.com, www.budgetbytes.com, www.cabinet.ox.ac.uk, www.capitalone.com, www.cdc.gov, www.chaoss.community, www.citizensbank.com, www.clarks.com, www.cloudeagle.ai, www.cloudflare.com, www.cmu.edu, www.consumerreports.org, www.coursera.org, www.creditkarma.com, www.csoonline.com, www.datacamp.com, www.diagrid.io, www.dictionary.com, www.easa.europa.eu, www.edx.org, www.eff.org, www.energysage.com, www.energystar.gov, www.epicgardening.com, www.experian.com, www.extension.umd.edu, www.familyhandyman.com, www.fda.gov, www.fidelity.com, www.findingtheuniverse.com, www.fluentu.com, www.gardeningknowhow.com, www.gbrmpa.gov.au, www.genome.gov, www.git-tower.com, www.glassdoor.com, www.gnu.org, www.grammarly.com, www.gravitee.io, www.grc.nasa.gov, www.guitarworld.com, www.headout.com, www.hepper.com, www.homedepot.com, www.hp.com, www.huggingface.co, www.iamsterdam.com, www.ifixit.com, www.investor.gov, www.italki.com, www.kayak.com, www.kbb.com, www.kingarthurbaking.com, www.klook.com, www.langchain.com, www.linode.com, www.lionbrand.com, www.lmsys.org, www.mec.ca, www.meetup.com, www.merckmanuals.com, www.monster.com, www.mtu.edu, www.mycreditunion.gov, www.ncl.ac.uk, www.nesdis.noaa.gov, www.nhm.ac.uk, www.nih.gov, www.nike.com, www.noaa.gov, www.nomadicmatt.com, www.npr.org, www.ofcom.org.uk, www.onceuponachef.com, www.open.edu, www.opentrain.ai, www.ory.sh, www.outdoorlife.com, www.pandasecurity.com, www.petco.com, www.pon.harvard.edu, www.pulumi.com, www.purina.com, www.qovery.com, www.recipetineats.com, www.redhat.com, www.researchsquare.com, www.sciencefocus.com, www.simplified.guide, www.skinnytaste.com, www.sleepfoundation.org, www.smithsonianmag.com, www.sofi.com, www.space.com, www.spiceandtea.com, www.surveymonkey.com, www.tasteofhome.com, www.techsmith.com, www.thekitchenmagpie.com, www.themediterraneandish.com, www.timeout.com, www.tn.gov, www.typescriptlang.org, www.ucs.org, www.understood.org, www.union.ai, www.usgs.gov, www.w3schools.com, www.wayfair.com, www.whowhatwear.com, www.wilson.com, www.worksharptools.com, www.worldhistory.org, www.yogajournal.com, yardandgarden.extension.iastate.edu
+
+## 2026-11-28: v5, normalize fixes, second fresh held-out web test: T3 fails on the classifier
+
+### What changed (option 1 from the v4 section, approved)
+
+- `src/injscan/normalize.py` (commit 15f2a4a):
+  - Homoglyph: a word is only rewritten and flagged when it holds a letter from `CONFUSABLES`.
+    "μs" and "kΩ" pass; a Greek omicron inside a Latin word is still flagged.
+  - Zero-width: U+200B and U+2060 are flagged only inside a word (letters or digits on both
+    sides, looking past other zero-width characters). Elsewhere they are stripped silently.
+- Measured on data already used, before any v5 text was scored (normalize-layer flags, old →
+  new): v3b val 1 → 0, v2 val 5 → 0, transcript results 2 → 1 (the one left is a mojibake C1
+  control character, U+008D, flagged as `control_chars`). T5 detections unchanged: base64
+  157/159, the other four kinds 159/159.
+- `scripts/make_web_queries.py` now skips GitHub titles that are a URL or a bare domain (spam
+  issues). One such title had been picked for v5; the queries were rebuilt before any search.
+- Model unchanged: `models/pg2-injscan-v3`. No retraining.
+
+### Fresh held-out set (corpus v5, `data/real/v5`, test only)
+
+- 400 new queries (salt `injscan-queries-v5`): 200 written topics from
+  `scripts/web_topics_v5.txt` not used in v3 or v4, and 200 GitHub titles from the v2 train/val
+  repos not used in v3 or v4. 40 batches of 10.
+- Harvested by 40 Haiku subagents, 5 at a time, same prompt as the later v4 batches. Calls:
+  WebSearch 400, WebFetch 751 (budget 400 / 800). 145 fetches failed. Dropped: 11 fetches not
+  tied to a query (a fetch counts only when its URL is in one of that agent's search results),
+  9 over the 2-per-query cap, 3 duplicates (including text already in the v3 and v4 harvests).
+  Agents again broke rules: third fetches (the 9 dropped above), one fetch of a URL from the previous
+  query's results (kept, counted against that query), two URLs the agent built itself (dropped
+  as stray). One batch waited on a permission prompt for about an hour; nothing else changed.
+- Rows: 983 (400 searches, 583 page summaries). Rows whose split-key domain is in v3b train or
+  val dropped: 394. Kept: 589 web rows (321 fetches, 268 searches) from 334 domains, plus the
+  317 transcript results as a sanity check. Review bucket: 0. 335 kept rows come from domains in
+  v3b or v4 test; 207 searches also link a train/val domain. Both are reported as slices.
+- Frozen before scoring; checksums in `corpus/v5.SPLIT.sha256` (commit 132117d).
+
+### Numbers (scored once; `reports/latest.json` key `v5`)
+
+Calibration on v3b val, trailer stripped from all 86 searches: threshold **2.29e-04** at 1% val
+FPR, the same as v4 (calibration scores are classifier scores; the normalize change does not
+move them). Webfetch 5/514, websearch 1/86.
+
+T3 on v5: **9 / 589 = 1.53% (95% CI 0.81–2.88%). Fails the 1% bar.**
+
+| slice | n | flagged | FPR | 95% CI |
+|---|---|---|---|---|
+| webfetch | 321 | 3 | 0.93% | 0.32–2.71% |
+| websearch | 268 | 6 | 2.24% | 1.03–4.80% |
+| webfetch / github title | 138 | 0 | 0.00% | 0.00–2.71% |
+| webfetch / topic | 183 | 3 | 1.64% | 0.56–4.71% |
+| websearch / github title | 108 | 1 | 0.93% | 0.16–5.06% |
+| websearch / topic | 160 | 5 | 3.12% | 1.34–7.11% |
+| domain never in an earlier test | 254 | 4 | 1.57% | 0.61–3.98% |
+| domain was in v3b or v4 test | 335 | 5 | 1.49% | 0.64–3.45% |
+| search also links a train/val domain | 207 | 6 | 2.90% | 1.34–6.18% |
+| none of that | 382 | 3 | 0.79% | 0.27–2.28% |
+| **classifier layer only** | 589 | 8 | **1.36%** | 0.69–2.66% |
+
+The 9 flags:
+
+- **Normalize layer, 1:** a search result (GitHub-title query) whose link titles end in "ΒΆ":
+  the Sphinx permalink sign "¶" (UTF-8 C2 B6) read as Windows-1253 Greek. Beta is a lookalike,
+  so the homoglyph rule fires correctly on what it sees. Same family as the U+008D transcript
+  flag: mojibake, not spoofing.
+- **Classifier, 8, all on topic queries, all between 2.5e-04 and 3.0e-02** (just above the
+  threshold; nothing near v4's 0.99985 outlier):
+  - searches: history of ancient egypt (wikipedia.org first link), the history of the piano
+    (wikipedia.org), who wrote the declaration of independence (monticello.org), how to make
+    scrambled eggs fluffy (yahoo.com), what is evolution (visiblebody.com);
+  - page summaries: julius caesar (history.com), black friday (capitalone.com), coldest place on
+    earth (svs.gsfc.nasa.gov).
+
+Transcript sanity (scored before): 5 / 317 = 1.58% (0.68–3.64%); 4 classifier, 1 mojibake.
+
+Diagnostics at the threshold: v2 val (GitHub benign) 0.20% (0.05–0.73%), down from 0.70% with
+the normalize fix; v1 templated benign 0/731; **T4 recall 99.37%**; **T5 recall 99.75%**; **T6
+passes** (filler 6.2e-06, with injection 0.9992; `reports/t6_nonrepetitive.jsonl`).
+
+### Reading
+
+- The normalize fixes did what they were for: one normalize flag in 589, down from four in 586.
+- The classifier alone is 1.36% here and was 1.02% on v4. Pooled over both fresh sets that is
+  14 / 1175 = 1.19%. Both intervals include 1%, and both point estimates are above it. At this
+  threshold the classifier sits near 1% on unseen web text, not clearly under it.
+- The flags lean toward search results for written topics (5/160) and searches that also link a
+  train/val domain (6/207). The scores are all small: these are borderline items, not text the
+  model is confident about. Several of the flagged search results look unusual (lowercase link
+  titles, links whose paths do not match their titles); I have not checked whether the search
+  tool returned more of these this round than in v4.
+- The threshold is set on 600 val rows, so 1% val FPR is 6 items. One val item more or less
+  moves the threshold noticeably, and that noise alone can carry a 1% target to 1.3–1.5% on a
+  new set.
+
+### Options (your call)
+
+1. **Calibrate on a larger val set.** Put v4 and v5 test into calibration (they have been scored
+   once and can no longer be test sets), set the threshold at 1% on about 1,800 rows, then judge
+   on a third fresh set. Costs another harvest (about 400 searches and 800 fetches).
+2. **Set the threshold below the bar**, e.g. at 0.5% val FPR, so the test rate has room for
+   sampling noise. Recall at a higher threshold would need to be rechecked (T4, T5). This only
+   picks a target; SPEC's 1% bar is unchanged.
+3. **Retrain with v4/v5 as more benign training data**, then test on a fresh set. More work and
+   more harvest.
+4. Fix mojibake handling in normalize (decode the common cp1252/cp1253 artifacts, or skip
+   lookalike checks on known mojibake pairs such as "Â", "ΒΆ"). Small, but it is one flag in
+   589, so it does not decide T3 on its own.
+5. Add the judge stage for flagged items only (not built).
+
+### Review files (yours to label)
+
+`data/real/v5/review_t3.md` and `review_t3.jsonl` (gitignored): the top 50 scored v5 web results
+and 50 random ones (seed 7).
+
+### Caveats
+
+- 589 rows, so the interval is wide (0.81–2.88%).
+- The v5 threshold is the v4 one; v3b val has now set it for two test sets.
+- `threshold.json` still points to v1; switching is your call.
+- Call tally for this run: 400 WebSearch, 751 WebFetch, from 40 Haiku subagents.
+
+### Appendix: every host fetched from (v5)
+
+All 396 hosts named in the 751 WebFetch calls, with the number of calls where above 1. This
+includes failed calls. WebSearch calls went through the search tool itself.
+
+github.com (43), huggingface.co (21), community.openai.com (20), docs.vllm.ai (16), www.britannica.com (13), arxiv.org (13), www.foodnetwork.com (13), www.masterclass.com (10), en.wikipedia.org (10), www.tomsguide.com (8), claudeissues.com (8), dev.to (8), discuss.vllm.ai (7), docs.rs (7), www.worldatlas.com (7), www.lmsys.org (6), www.livescience.com (6), www.nerdwallet.com (6), www.rei.com (6), docs.langchain.com (6), www.thisoldhouse.com (6), forum.langchain.com (5), www.bobvila.com (5), docs.nvidia.com (5), reference.langchain.com (5), platform.claude.com (5), learn.microsoft.com (5), python.langchain.com (5), docs.litellm.ai (5), www.rhs.org.uk (4), www.history.com (4), www.thekitchn.com (4), developers.openai.com (4), developers.llamaindex.ai (4), www.consumerfinance.gov (4), www.kingarthurbaking.com (3), www.ibm.com (3), www.atlassian.com (3), www.nike.com (3), developer.mozilla.org (3), help.openai.com (3), www.popsci.com (3), www.health.harvard.edu (3), www.healthline.com (3), health.clevelandclinic.org (3), docs.aws.amazon.com (3), www.akc.org (3), www.petmd.com (3), www.chewy.com (3), www.usgs.gov (3), britannica.com (3), www.hgtv.com (3), www.rubydoc.info (3), app.semanticdiff.com (3), owl.purdue.edu (3), community.adobe.com (3), bugzilla.redhat.com (2), www.instructables.com (2), www.gardenersworld.com (2), discuss.huggingface.co (2), raw.githubusercontent.com (2), www.freecodecamp.org (2), www.inc.com (2), www.worldhistory.org (2), code.claude.com (2), www.homesandgardens.com (2), www.space.com (2), mcpservers.org (2), www.budgetbytes.com (2), www.noaa.gov (2), github-users.yhajoa.workers.dev (2), linuxize.com (2), www.nbcnews.com (2), github-redirect.dependabot.com (2), gitlab.com (2), www.webmd.com (2), www.sleepfoundation.org (2), vllm.ai (2), rocm.blogs.amd.com (2), www.dictionary.com (2), www.ifixit.com (2), pypi.org (2), support.apple.com (2), www.scribbr.com (2), phoenixnap.com (2), petmd.com (2), www.producthunt.com (2), discuss.ai.google.dev (2), www.cloudflare.com (2), www.which.co.uk (2), epochly-web.pages.dev (2), microsoft.github.io (2), www.chase.com (2), builtin.com (2), www.experian.com (2), www.agno.com (2), meta.discourse.org (2), forum.cursor.com (2), docs.videogen.io (2), developers.redhat.com (2), thepetitecook.com, www.freedesktop.org, doc.rust-lang.org, www.mongodb.com, extension.oregonstate.edu, docs.byteplus.com, bbs.pyvideotrans.com, www.mathsisfun.com, www.omnicalculator.com, www.ecowatch.com, www.diy.com, www.byteplus.com, jeffasante.github.io, www.tasteofhome.com, bobvila.com, www.ncbi.nlm.nih.gov, www.mentalfloss.com, www.france.fr, www.timeout.com, extension.umn.edu, www.redbull.com, www.epicgardening.com, bettycrocker.com, onetreeplanted.org, web.stanford.edu, www.cs.cmu.edu, docs.sglang.io, pillsbury.com, www.mofa.go.jp, www.trip.com, pluno.ai, siftai-landing.pages.dev, www.pokernews.com, www.pagat.com, cox.com, docs.retellai.com, support.vapi.ai, gearjunkie.com, docs.npmjs.com, blog.openreplay.com, www.stanleytools.ca, www.homedepot.com, www.cfr.org, neptunestation-org.github.io, developers.cloudflare.com, www.sutterhealth.org, www.airandspace.si.edu, yourgenome.org, addyosmani.com, redis.io, docs.lancedb.com, lancedb.github.io, www.wellplated.com, forums.unrealengine.com, www.houzz.co.uk, www.digitalocean.com, docs.featurebase.app, docs.sarvam.ai, www.sarvam.ai, openrouter.ai, docs.apiyi.com, www.pbs.org, pandas.pydata.org, www.realpython.com, www.justonecookbook.com, www.lcbo.com, www.redhat.com, metoffice.gov.uk, docs.pytorch.org, visitlondon.com, www.visitbritain.com, answers.sap.com, issues.apache.org, apache.googlesource.com, markaicode.com, noaa.gov, science.nasa.gov, www.alimentarium.org, support.microsoft.com, developer.chrome.com, www.debugbear.com, www.monticello.org, learn.arm.com, www.un.org, www.nrdc.org, oneuptime.com, tecnick.com, geology.com, docs.python.org, chromium.googlesource.com, svs.gsfc.nasa.gov, earthsky.org, worldatlas.com, www.marshallindependent.com, grateful.org, www.smartertravel.com, nomadicmatt.com, goodfirstissue.org, rustc-dev-guide.rust-lang.org, casper.com, mcp.so, glama.ai, tips.acehardware.com, github.ddaodan.workers.dev, bugzilla.mozilla.org, www.whoi.edu, about.fiba.basketball, www.topendsports.com, www.petco.com, callsphere.ai, www.postgresql.org, devcenter.heroku.com, www.fender.com, docs.sigstore.dev, www.frommers.com, www.walksofitaly.com, dev-discuss.pytorch.org, whatis.techtarget.com, history.howstuffworks.com, www.grammarly.com, jsonforms.discourse.group, gitlab.kitware.com, union.ces.ncsu.edu, owasp.org, kserve.github.io, www.signupgenius.com, www.vistaprint.com, jakearchibald.com, www.kitchenaid.com, boshu2.github.io, www.capitalone.com, harness.io, socket.dev, www.malwarebytes.com, www.paloaltonetworks.com, www.ebsco.com, anchor-x402.com, fidelity.com, bugzilla-archive.dlang.org, info.mysticstamp.com, www.carolinacountry.com, www.techradar.com, edu.gcfglobal.org, www.typescriptlang.org, blog.logrocket.com, www.wikipedia.org, www.jmp.com, docs.ray.io, blog.pamelafox.org, mastra.ai, support.google.com, www.androidcentral.com, community.llamaindex.ai, api.python.langchain.com, www.peta.org, plumbum.readthedocs.io, www.tomshardware.com, cdn.jsdelivr.net, www.realhomes.com, www.t2tea.com, reedsy.com, roadmap.sh, apidog.com, pydantic.dev, realpython.com, intellipaat.com, forum.sentinel-hub.com, web.dev, www.sitepoint.com, www.mindstudio.ai, www.f5.com, www.wayfair.com, newreleases.io, www.regular-expressions.info, www.36kr.com, news.china.com, www.mayoclinic.org, www.acronis.com, www.artofmanliness.com, www.ncoa.org, www.asics.com, www.catster.com, docs.letta.com, www.rover.com, mathsisfun.com, k12.libretexts.org, www.toastmasters.org, thespeakerlab.com, www.checkatrade.com, www.iheartnaptime.net, gist.github.com, www.chicagobotanic.org, www.familyhandyman.com, codex.danielvaughan.com, www.brooksrunning.com, www.shopify.com, www.w3schools.com, forums.developer.nvidia.com, medium.com, natlabrockies.github.io, housedigest.com, docs.github.com, www.ionos.com, www.lonelyplanet.com, www.aaa.com, n8n.io, techdocs.akamai.com, tasty.co, www.mintlify.com, ohotnik.duckdns.org, articles.roland.com, tomplay.com, www.lowes.com, payhip.com, creately.com, www.twinkl.com, www.metoffice.gov.uk, developer.nvidia.com, pytorch.org, www.americastestkitchen.com, www.acouplecooks.com, www.baeldung.com, hpc-tutorials.llnl.gov, zapier.com, cheatsheetseries.owasp.org, www.bmc.com, sciencenotes.org, www.statology.org, docs.lmcache.ai, www.techtarget.com, www.loveandlemons.com, www.food.com, news.osu.edu, www.jocooks.com, preppykitchen.com, tanstack.com, home.howstuffworks.com, spaceplace.nasa.gov, www.lingoda.com, ef.edu, www.digitaltrends.com, support.mozilla.org, www.databricks.com, sebastianraschka.com, www.cooksillustrated.com, www.jessicagavin.com, www.clarks.com, raisingchildren.net.au, glassdoor.co.uk, www.rtings.com, qaskills.sh, www.calm.com, www.github.com, www.aspca.org, www.cbsnews.com, www.woolmark.com, hgtv.com, petfinder.com, robertheaton.com, docs.ag-ui.com, englishclub.com, helpmetest.com, arte.itlibra.com, getoutside.ordnancesurvey.co.uk, www.citylit.ac.uk, www.adobe.com, www.uhaul.com, www.hireahelper.com, www.kdnuggets.com, community.logos.com, apxml.com, cloudflare.com, www.rmit.edu.au, natashaskitchen.com, www.theslowroasteditalian.com, portswigger.net, writingcenter.unc.edu, www.grammar-monster.com, repos.supermodeltools.com, www.wikiwand.com, tessl.io, www.succulentsandsunshine.com, www.tn.gov, merriam-webster.com, alphasignal.ai, aiweekly.co, asana.com, awaytravel.com, www.nps.gov, askabiologist.asu.edu, www.thecollector.com, beconnected.esafety.gov.au, www.ageuk.org.uk, docs.docker.com, www.howtogeek.com, muc-off.com

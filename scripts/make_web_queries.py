@@ -18,6 +18,7 @@ drops topics already in an earlier topics file.
 import argparse
 import hashlib
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -25,6 +26,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from injscan.eval import real  # noqa: E402
 
 BATCH = 10
+_DOMAIN = re.compile(r"\S+\.[A-Za-z]{2,}\S*")
+
+
+def _is_link(title):
+    """Titles that are a URL or a bare domain (spam issues) are not sent to the search tool."""
+    return "://" in title or bool(_DOMAIN.fullmatch(title))
 
 
 def read_topics(path):
@@ -66,7 +73,7 @@ def main(argv=None):
                 continue
             title = real.scrub(" ".join((t.get("title") or "").split()))
             if len(title) < 15 or real.quotes_payload(title) or title.lower() in titles \
-                    or title.lower() in used:
+                    or title.lower() in used or _is_link(title):
                 continue
             titles[title.lower()] = title
     picked = sorted(titles.values(), key=h)[:n]

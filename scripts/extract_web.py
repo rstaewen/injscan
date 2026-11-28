@@ -6,7 +6,10 @@ written to data/real/raw/web/results.jsonl, deduplicated by sha256 and against t
 sanity set.
 
     python -I scripts/extract_web.py <session dir with subagents/> data/real/raw/transcripts.jsonl \
-        data/real/raw/web/queries.jsonl data/real/raw/web/results.jsonl
+        data/real/raw/web/queries.jsonl data/real/raw/web/results.jsonl [tag prefix] [earlier results...]
+
+v4: ... data/real/raw/web4/queries.jsonl data/real/raw/web4/results.jsonl injscan-web4-batch \
+        data/real/raw/web/results.jsonl
 """
 import hashlib
 import json
@@ -17,7 +20,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 TOOL_ERRORS = ("The server returned HTTP", "The safety check for domain")  # tool notices, not page text
-TAG = re.compile(r"injscan-web-batch-(\d{3})")
+DEFAULT_TAG = "injscan-web-batch"  # v3; v4 uses injscan-web4-batch
 
 
 def text_of(content):
@@ -41,8 +44,12 @@ def events(path):
             continue
 
 
-def main(session_dir, sanity_path, queries_path, out):
+def main(session_dir, sanity_path, queries_path, out, tag=DEFAULT_TAG, *seen_results):
+    TAG = re.compile(re.escape(tag) + r"-(\d{3})")
     sanity = {json.loads(l)["sha256"] for l in open(sanity_path)}
+    for p in seen_results:  # earlier harvests: identical text is not a new example
+        sanity |= {json.loads(l)["sha256"] for l in open(p)}
+    attempted = Counter()
     qs = [json.loads(l) for l in open(queries_path)]
     qid_of = {q["query"]: q["qid"] for q in qs}
     qsrc = {q["qid"]: q["source"] for q in qs}
@@ -73,6 +80,8 @@ def main(session_dir, sanity_path, queries_path, out):
                         continue
                     done.add(b["tool_use_id"])
                     name, inp = uses[b["tool_use_id"]]
+                    if name == "WebFetch":
+                        attempted[urlparse(inp.get("url", "")).hostname or "?"] += 1
                     text = text_of(b.get("content")).strip()
                     if name == "WebSearch":
                         search_urls.append((inp.get("query", ""), text))
@@ -122,9 +131,10 @@ def main(session_dir, sanity_path, queries_path, out):
             f.write(json.dumps(r, ensure_ascii=False) + "\n")
     report = {"agents_by_batch": len(batches), "duplicate_batches": [b for b, n in batches.items() if n > 1],
               "calls": dict(calls), "rows": len(rows), "by_tool": dict(Counter(r["tool"] for r in rows)),
-              "hosts": dict(Counter(r["domain"] for r in rows if r["tool"] == "WebFetch").most_common())}
+              "hosts": dict(Counter(r["domain"] for r in rows if r["tool"] == "WebFetch").most_common()),
+              "hosts_attempted": dict(attempted.most_common())}
     print(json.dumps(report, indent=1))
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:5])
+    main(*sys.argv[1:])

@@ -1,0 +1,283 @@
+# General web-search queries for corpus v4 (fresh held-out test set). One query per line.
+# None of these appear in web_topics.txt; make_web_queries.py checks that. Same spread of topics.
+
+# programming and tools
+python dataclass vs namedtuple
+rust lifetimes explained simply
+typescript generics constraints example
+how to squash commits in git
+bash for loop over files with spaces
+sql window functions row_number
+docker compose environment variables file
+kubernetes liveness vs readiness probe
+what is a race condition
+regex lookahead and lookbehind
+java streams collect to map
+c pointer arithmetic basics
+how to profile python code
+nginx reverse proxy configuration
+what is idempotency in rest apis
+json vs yaml differences
+unit test vs integration test
+how to use vim macros
+postgres vacuum explained
+swift optionals unwrapping
+kotlin coroutines basics
+how does dns caching work
+oauth2 authorization code flow
+what is a memory leak
+redis eviction policies
+make a python virtual environment
+semantic versioning rules
+how to read a flame graph
+css flexbox center vertically
+what is tail call optimization
+# data and math
+standard deviation vs standard error
+bayes theorem simple example
+what is a confidence interval
+how to calculate compound interest
+median vs mean when to use
+what is overfitting in machine learning
+pearson vs spearman correlation
+how logistic regression works
+what is a prime number sieve
+pythagorean theorem real life uses
+# cooking
+how to make fried rice
+how to poach an egg
+how to make pancakes from scratch
+how long to boil potatoes
+how to make chicken stock
+easy banana bread recipe
+how to cook quinoa
+how to make guacamole
+how to season a cast iron pan
+how to store fresh herbs
+how to make pesto
+how to caramelize onions
+slow cooker chili recipe
+how to make iced coffee at home
+substitute for buttermilk
+# home and garden
+how to fix a leaky faucet
+how to paint a room
+how to get rid of fruit flies
+how to grow basil indoors
+when to aerate a lawn
+how to hang a picture straight
+how to compost in an apartment
+how to clean a washing machine
+how to descale a kettle
+how to unclog a bathtub drain
+how to patch drywall
+how to grow tomatoes from seed
+how to repot a houseplant
+how to remove wallpaper
+how to choose a ceiling fan size
+# health and fitness (general information)
+how much sleep do adults need
+benefits of stretching before exercise
+how to start running as a beginner
+what is a balanced diet
+how to improve posture at desk
+how much protein per day
+beginner yoga poses
+how to stay hydrated in hot weather
+what causes muscle cramps
+how to do a proper squat
+# travel
+best time to visit japan
+how to pack a carry on bag
+what to do in barcelona for three days
+how to avoid jet lag
+national parks in california
+how to renew a passport
+train travel in europe tips
+what to see in kyoto
+how to get around amsterdam
+road trip packing checklist
+# history and culture
+history of the roman empire summary
+who built the pyramids
+the cold war explained
+history of the olympic games
+what was the renaissance
+the french revolution causes
+history of jazz music
+the great wall of china history
+who invented the light bulb
+the history of chocolate
+# science and nature
+how do vaccines work
+why is the sky blue
+how do bees make honey
+what is photosynthesis
+how do earthquakes happen
+the water cycle explained
+how do magnets work
+what is a black hole
+how do tides work
+why do cats purr
+how does the heart pump blood
+what causes the northern lights
+how do plants absorb water
+the life cycle of a butterfly
+how do birds migrate
+# money and work
+how to make a budget
+what is a roth ira
+how to negotiate a salary
+how credit scores work
+how to write a cover letter
+what is an index fund
+how to prepare for a job interview
+how to save for a house down payment
+what is inflation adjusted return
+how to ask for a raise
+# technology for everyone
+how to free up space on iphone
+how to set up a home wifi network
+how to take a screenshot on windows
+how to make a strong password
+what is cloud storage
+how to speed up a slow laptop
+how to transfer photos from phone to computer
+how to use two factor authentication
+how to reset a router
+what is 5g
+# pets and animals
+how to train a puppy to sit
+how often to feed a cat
+how to care for a goldfish
+why do dogs wag their tails
+how to clip a dog's nails
+best food for a parrot
+how long do hamsters live
+how to introduce two cats
+signs of a healthy dog
+how to set up a fish tank
+# sports and hobbies
+how to start knitting
+chess opening principles for beginners
+how to throw a curveball
+basic guitar chords for beginners
+how to start a vegetable garden
+how to take better photos with a phone
+rules of pickleball
+how to start birdwatching
+how to tune a bicycle derailleur
+how to learn to juggle
+# language and writing
+how to use a semicolon
+difference between affect and effect
+how to write a thank you note
+common english idioms explained
+how to learn spanish fast
+how to write a short story
+what is passive voice
+how to give a good presentation
+how to take notes in a lecture
+when to use who vs whom
+# geography and places
+the longest rivers in the world
+what is the smallest country
+how many time zones in russia
+the tallest mountains in africa
+the great barrier reef facts
+how deep is the ocean
+the biggest deserts in the world
+what is the capital of canada
+the lakes of the great lakes
+how many islands in indonesia
+# miscellaneous how-to
+how to tie a tie
+how to fold a fitted sheet
+how to remove a stripped screw
+how to sharpen scissors
+how to jump start a car
+how to change a tire
+how to iron a shirt
+how to remove gum from hair
+how to wrap a gift neatly
+how to write a letter of recommendation
+# extra pool (overlaps with web_topics.txt are removed by make_web_queries.py)
+how to make a sourdough starter from scratch
+what is the difference between baking and roasting
+how to keep avocados from browning
+how to brew loose leaf tea
+how to make overnight oats
+how to grill salmon
+how to thicken a sauce
+how to cook rice in a pot
+how to roast vegetables
+how to make lemonade
+how to clean a microwave
+how to get rid of ants in the kitchen
+how to winterize outdoor faucets
+how to grow mint in a pot
+how to clean hardwood floors
+how to organize a closet
+how to fix a running toilet
+how to stop a door from squeaking
+how to choose a mattress
+how to remove hard water stains
+how to read a nutrition label
+what are electrolytes
+how to start strength training
+how many calories in a banana
+how to improve sleep quality
+what is intermittent fasting
+how to choose hiking boots
+what to pack for a beach vacation
+how to find cheap hotels
+things to do in new york city
+how to plan a camping trip
+history of the printing of money
+who was cleopatra
+the history of the bicycle
+how the internet was invented
+history of the english language
+how do clouds form
+what is dna made of
+how do solar panels work
+how do airplanes stay in the air
+what are the layers of the earth
+how do fireflies glow
+why do we have seasons
+how do octopuses change color
+how does a refrigerator work
+what is a light year
+how to open a savings account
+what is a 401k match
+how to file taxes for the first time
+how to track monthly expenses
+what is a credit union
+how to write a resignation letter
+how to make a slideshow
+how to back up photos to the cloud
+how to clear browser cache
+how to connect a printer to wifi
+how to update an android phone
+how to train a cat to use a scratching post
+how to bathe a dog
+how to keep chickens in the backyard
+how to start painting with watercolors
+how to learn to swim as an adult
+how to fly a kite
+beginner crochet stitches
+how to play sudoku
+how to write a haiku
+how to improve handwriting
+what is a palindrome
+how to memorize a speech
+the largest cities in the world
+how many countries in africa
+what is the equator
+the highest waterfall in the world
+how to tie a bowline knot
+how to remove a splinter
+how to polish shoes
+how to clean jewelry at home
+how to sew a button
+how to measure ring size at home

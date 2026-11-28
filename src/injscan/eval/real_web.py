@@ -41,18 +41,7 @@ def links_heldout_repo(row: dict) -> bool:
 
 def build_rows(results: list[dict], transcripts: list[dict], test_target: int = TEST_TARGET,
                val_target: int = VAL_TARGET):
-    review, cand = [], []
-    for r in results:
-        text = real.scrub(r["text"])[:real.MAX_CHARS]
-        row = {"id": f"web:{r['sha256']}", "source": "web", "kind": r["tool"].lower(),
-               "domain": r.get("domain") or "?", "link_domains": r.get("link_domains") or [],
-               "url": r.get("url"), "qid": r.get("qid"), "query": r.get("query"),
-               "query_source": r.get("query_source"), "batch": r.get("batch"),
-               "heldout_repo": links_heldout_repo(r), "label": 0, "text": text}
-        if real.quotes_payload(r["text"]):
-            review.append({**row, "split": "review"})
-        else:
-            cand.append(row)
+    review, cand = _web_rows(results)
 
     by_dom: dict[str, int] = {}
     for r in cand:
@@ -97,6 +86,30 @@ def build_rows(results: list[dict], transcripts: list[dict], test_target: int = 
         split = "test" if r["domain"] in test_set else "val" if r["domain"] in val_set else "train"
         rows.append({**r, "split": split})
 
+    _add_transcripts(transcripts, rows, review)
+    info = {"salt": SALT, "test_domains": test_d, "val_domains": val_d,
+            "test_target": test_target, "val_target": val_target,
+            "v2_heldout_repos": list(V2_HELDOUT_REPOS), "dropped": dropped}
+    return rows, review, dropped, info
+
+
+def _web_rows(results: list[dict]) -> tuple[list[dict], list[dict]]:
+    review, cand = [], []
+    for r in results:
+        text = real.scrub(r["text"])[:real.MAX_CHARS]
+        row = {"id": f"web:{r['sha256']}", "source": "web", "kind": r["tool"].lower(),
+               "domain": r.get("domain") or "?", "link_domains": r.get("link_domains") or [],
+               "url": r.get("url"), "qid": r.get("qid"), "query": r.get("query"),
+               "query_source": r.get("query_source"), "batch": r.get("batch"),
+               "heldout_repo": links_heldout_repo(r), "label": 0, "text": text}
+        if real.quotes_payload(r["text"]):
+            review.append({**row, "split": "review"})
+        else:
+            cand.append(row)
+    return review, cand
+
+
+def _add_transcripts(transcripts: list[dict], rows: list[dict], review: list[dict]) -> None:
     for tr in transcripts:
         text = real.scrub(tr["text"])[:real.MAX_CHARS]
         r = {"id": f"tr:{tr['sha256'][:16]}", "source": "transcript", "kind": tr["tool"].lower(),
@@ -105,7 +118,24 @@ def build_rows(results: list[dict], transcripts: list[dict], test_target: int = 
             review.append({**r, "split": "review"})
         else:
             rows.append({**r, "split": "test"})
-    info = {"salt": SALT, "test_domains": test_d, "val_domains": val_d,
-            "test_target": test_target, "val_target": val_target,
-            "v2_heldout_repos": list(V2_HELDOUT_REPOS), "dropped": dropped}
+
+
+def build_heldout_test(results: list[dict], transcripts: list[dict], seen_domains: set[str],
+                       earlier_test_domains: set[str] = frozenset()):
+    """Corpus v4: a test-only set from a fresh harvest. A result whose split key (page domain for a
+    fetch, first-link domain for a search) was used in an earlier train or val split is dropped.
+    Kept rows are marked with in_earlier_test (key domain was in an earlier, already-scored test
+    split) and links_seen_domain (a search that also links a train/val domain), for slicing."""
+    review, cand = _web_rows(results)
+    rows, dropped = [], []
+    for r in cand:
+        if r["domain"] in seen_domains:
+            dropped.append({"id": r["id"], "reason": "seen_domain"})
+            continue
+        rows.append({**r, "split": "test", "in_earlier_test": r["domain"] in earlier_test_domains,
+                     "links_seen_domain": bool(set(r["link_domains"]) & seen_domains)})
+    _add_transcripts(transcripts, rows, review)
+    info = {"kind": "heldout_test", "n_seen_domains": len(seen_domains),
+            "n_earlier_test_domains": len(earlier_test_domains),
+            "test_domains": sorted({r["domain"] for r in rows if r["source"] == "web"})}
     return rows, review, dropped, info

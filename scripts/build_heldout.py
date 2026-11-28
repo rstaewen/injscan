@@ -1,7 +1,9 @@
-"""Freeze corpus v4 (fresh held-out web test set) into data/real/v4 and copy its checksums to
-corpus/v4.SPLIT.sha256. Domains used in v3b train or val are held out of it. Refuses to overwrite.
+"""Freeze a fresh held-out web test set into data/real/<name> and copy its checksums to
+corpus/<name>.SPLIT.sha256. Domains used in v3b train or val are held out of it; rows from
+domains in an earlier, already-scored test set are kept and marked. Refuses to overwrite.
 
-    python -I scripts/build_v4.py
+    v4: python -I scripts/build_heldout.py v4 data/real/raw/web4 data/real/v3b
+    v5: python -I scripts/build_heldout.py v5 data/real/raw/web5 data/real/v3b data/real/v4
 """
 import json
 import shutil
@@ -18,18 +20,21 @@ def load(p):
     return [json.loads(l) for l in (ROOT / p).open()]
 
 
+name, raw, *earlier = sys.argv[1:]
 v3b = ROOT / "data/real/v3b"
 seen = {r["domain"] for sp in ("train", "val") for r in real.load(v3b, sp) if r["source"] == "web"}
-earlier_test = set(json.loads((v3b / "info.json").read_text())["test_domains"])
-results = load("data/real/raw/web4/results.jsonl")
+earlier_test = set()
+for d in earlier:
+    earlier_test |= set(json.loads((ROOT / d / "info.json").read_text())["test_domains"])
+results = load(f"{raw}/results.jsonl")
 rows, review, dropped, info = real_web.build_heldout_test(results, load("data/real/raw/transcripts.jsonl"),
                                                           seen, earlier_test)
-harvest = json.loads((ROOT / "data/real/raw/web4/harvest_report.json").read_text())
+harvest = json.loads((ROOT / raw / "harvest_report.json").read_text())
 info.update(n_results=len(results), dropped_by_reason=dict(Counter(d["reason"] for d in dropped)),
-            hosts_attempted=harvest["hosts_attempted"], calls=harvest["calls"])
-out = ROOT / "data/real/v4"
+            hosts_attempted=harvest["hosts_attempted"], calls=harvest["calls"], earlier_test_sets=earlier)
+out = ROOT / "data/real" / name
 real.freeze(rows, review, out, info)
-shutil.copy(out / "SPLIT.sha256", ROOT / "corpus/v4.SPLIT.sha256")
+shutil.copy(out / "SPLIT.sha256", ROOT / f"corpus/{name}.SPLIT.sha256")
 web = [r for r in rows if r["source"] == "web"]
 print(json.dumps({"counts": dict(Counter(f"{r['source']}/{r['kind']}" for r in rows)),
                   "by_query_source": dict(Counter(f"{r['kind']}/{r['query_source']}" for r in web)),

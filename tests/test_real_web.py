@@ -74,3 +74,15 @@ def test_transcript_sanity_rows_are_test_only_and_marked():
 def test_kind_is_the_tool():
     rows, _, _, _ = real_web.build_rows(corpus(), [], test_target=100, val_target=60)
     assert {r["kind"] for r in rows if r["source"] == "web"} == {"webfetch", "websearch"}
+
+
+def test_val_target_counts_rows_left_after_drops():
+    rows = []
+    for d in range(30):
+        dom = f"site{d}.org"
+        rows += [fetch(dom, i) for i in range(10)]
+        # every search also links to every domain, so most searches get dropped
+        rows += [search(dom, [f"site{k}.org" for k in range(30)], 100 + i) for i in range(10)]
+    out, _, dropped, info = real_web.build_rows(rows, [], test_target=100, val_target=60)
+    assert any(d["reason"] == "links_test_domain" for d in dropped)
+    assert sum(r["split"] == "val" for r in out) >= 60

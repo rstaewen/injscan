@@ -6,7 +6,8 @@ Rules, fixed before any scoring:
 - A result that quotes an attack payload (real.PAYLOAD) goes to the review bucket and counts as
   neither benign nor injection.
 - Split key: a fetch's page domain; a search's first-link domain. Whole domains are held out for
-  test (salted-hash order, until TEST_TARGET), then for val (until VAL_TARGET); the rest is train.
+  test (salted-hash order, until TEST_TARGET), then for val (until VAL_TARGET rows that survive
+  the drops below); the rest is train.
 - A search whose links include a test domain, but whose first link is not one, is dropped.
 - A result that links to one of the v2 held-out repos goes to test if its domain is a test domain,
   otherwise it is dropped. It never reaches train or val.
@@ -57,32 +58,43 @@ def build_rows(results: list[dict], transcripts: list[dict], test_target: int = 
     for r in cand:
         by_dom[r["domain"]] = by_dom.get(r["domain"], 0) + 1
     order = sorted(by_dom, key=_h)
-    test_d, val_d, n = [], [], 0
+    test_d, n = [], 0
     for d in order:
         if n >= test_target:
             break
         test_d.append(d)
         n += by_dom[d]
-    n = 0
+    test_set = set(test_d)
+
+    def fate(r):  # None = kept; otherwise the drop reason (depends only on the test domains)
+        if r["domain"] in test_set:
+            return None
+        if r["heldout_repo"]:
+            return "v2_heldout_repo"
+        if r["kind"] == "websearch" and set(r["link_domains"]) & test_set:
+            return "links_test_domain"
+        return None
+
+    fates = [fate(r) for r in cand]
+    kept_by_dom: dict[str, int] = {}
+    for r, f in zip(cand, fates):
+        if f is None:
+            kept_by_dom[r["domain"]] = kept_by_dom.get(r["domain"], 0) + 1
+    val_d, n = [], 0  # val is filled with rows that survive the drops
     for d in order[len(test_d):]:
         if n >= val_target:
             break
-        val_d.append(d)
-        n += by_dom[d]
-    test_set, val_set = set(test_d), set(val_d)
+        if kept_by_dom.get(d):
+            val_d.append(d)
+            n += kept_by_dom[d]
+    val_set = set(val_d)
 
     rows, dropped = [], []
-    for r in cand:
-        if r["domain"] in test_set:
-            split = "test"
-        elif r["heldout_repo"]:
-            dropped.append({"id": r["id"], "reason": "v2_heldout_repo"})
+    for r, f in zip(cand, fates):
+        if f:
+            dropped.append({"id": r["id"], "reason": f})
             continue
-        elif r["kind"] == "websearch" and set(r["link_domains"]) & test_set:
-            dropped.append({"id": r["id"], "reason": "links_test_domain"})
-            continue
-        else:
-            split = "val" if r["domain"] in val_set else "train"
+        split = "test" if r["domain"] in test_set else "val" if r["domain"] in val_set else "train"
         rows.append({**r, "split": split})
 
     for tr in transcripts:

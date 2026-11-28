@@ -1,5 +1,5 @@
-"""Freeze corpus v3 (web tool-result benign) into data/real/v3 and copy its checksums to
-corpus/v3.SPLIT.sha256. Refuses to overwrite an existing freeze."""
+"""Freeze corpus v3 (web tool-result benign) into data/real/<name> (default v3b) and copy its
+checksums to corpus/<name>.SPLIT.sha256. Refuses to overwrite an existing freeze."""
 import json
 import shutil
 import sys
@@ -17,9 +17,10 @@ info["hosts_fetched"] = dict(Counter(r["domain"] for r in results if r["tool"] =
 info["n_results"] = len(results)
 info["dropped_by_reason"] = dict(Counter(d["reason"] for d in dropped))
 info.pop("dropped")
-out = ROOT / "data/real/v3"
+name = sys.argv[1] if len(sys.argv) > 1 else "v3b"
+out = ROOT / "data/real" / name
 real.freeze(rows, review, out, info)
-shutil.copy(out / "SPLIT.sha256", ROOT / "corpus/v3.SPLIT.sha256")
+shutil.copy(out / "SPLIT.sha256", ROOT / f"corpus/{name}.SPLIT.sha256")
 counts = Counter((r["split"], r["source"], r["kind"]) for r in rows)
 print(json.dumps({"counts": {"/".join(k): v for k, v in sorted(counts.items())},
                   "review": len(review), "dropped": info["dropped_by_reason"],

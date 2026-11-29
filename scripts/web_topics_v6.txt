@@ -1,0 +1,335 @@
+# General web-search queries for corpus v6 (third fresh held-out test set). One query per line.
+# make_web_queries.py drops any query already used in v3, v4 or v5.
+
+# programming and tools
+python virtual environment setup
+how to squash git commits
+javascript array map filter reduce
+sql group by having example
+what is a linked list
+css flexbox justify content
+python decorators explained
+what is kubernetes
+how to write unit tests in python
+what is recursion in programming
+how to use git stash
+rust ownership and borrowing
+what is an api gateway
+how to profile python code
+what is dependency injection
+bash for loop examples
+what is a load balancer
+how to use async await in javascript
+what is a race condition
+postgres vacuum explained
+how to write a dockerfile
+what is graphql
+how to resolve merge conflicts
+what is a binary search tree
+how to use curl to send a post request
+what is oauth
+python dataclasses tutorial
+how to use vim basics
+what is memoization
+how to read a stack trace
+# data and math
+what is standard deviation
+how to calculate compound growth
+what is a confidence interval
+how to find the volume of a cylinder
+what is a derivative in calculus
+what is bayes theorem
+how to read a box plot
+what is a prime number
+how to convert miles to kilometers
+what is a logarithm
+# cooking
+how to make pancakes from scratch
+how to cook salmon in the oven
+how to make guacamole
+how to poach an egg
+easy chicken curry recipe
+how to make mashed potatoes
+how to caramelize onions
+how to make a pie crust
+how to cook quinoa
+how to make hummus
+how to grill vegetables
+how to make banana bread
+how to make pesto
+how to cook a frozen pizza better
+how to make iced tea
+# home and garden
+how to clean grout
+how to fix a leaky faucet
+how to grow tomatoes in pots
+how to paint a room
+how to remove limescale from a kettle
+how to plant a tree
+how to get rid of fruit flies
+how to hang a picture straight
+how to compost at home
+how to fix a running toilet
+how to clean a microwave
+how to prune roses
+how to choose a houseplant for low light
+how to clean hardwood floors
+how to seal a bathtub
+# health and fitness (general information)
+how much water should you drink a day
+benefits of yoga
+how to do a push up correctly
+what is a normal blood pressure
+how to sleep better
+how to stretch your hamstrings
+how to start swimming for exercise
+what foods are high in iron
+how to improve posture
+how to cool down after exercise
+# travel
+best time to visit japan
+how to get around tokyo
+what to see in barcelona
+how to travel with a carry on only
+things to do in new york city
+how to beat jet lag
+what to do in amsterdam for a weekend
+how to find cheap flights
+best national parks in the usa
+how to exchange currency when traveling
+# history and culture
+history of the roman empire
+what was the renaissance
+who was cleopatra
+history of the printing press
+the history of coffee
+what caused the great depression
+the history of the guitar
+who built the pyramids
+history of the olympic games
+the cold war explained
+# science and nature
+how do clouds form
+what is photosynthesis
+how do earthquakes happen
+why is the sky blue
+how do magnets work
+what is dna
+how do bees make honey
+what is a black hole
+how do plants drink water
+why do leaves change color
+how do birds migrate
+what is the water cycle
+how do hurricanes form
+what is an ecosystem
+how does the sun produce energy
+# money and work
+how to save money on groceries
+what is inflation
+how to make a monthly budget
+how to negotiate a salary
+what is an index fund
+how to write a cover letter
+how to prepare for a job interview
+what is a 401k
+how to ask for a raise
+how to manage time at work
+# technology for everyone
+how to update an iphone
+how to connect a printer to wifi
+how to clear browser cache
+how to take a screenshot on windows
+how to reset a router
+how to speed up a slow computer
+how to transfer photos from phone to computer
+how to create a strong password
+how to use two factor authentication
+what is cloud storage
+# pets and animals
+how to train a puppy to sit
+what do guinea pigs eat
+how to care for a goldfish
+how long do dogs live
+how to introduce a new cat
+how to trim a dog's nails
+what do parrots eat
+how to keep a cat entertained indoors
+how to choose a dog breed
+why do dogs wag their tails
+# sports and hobbies
+how to play chess for beginners
+how to improve running speed
+basic tennis rules
+how to play guitar chords
+how to start knitting
+how to learn to swim as an adult
+how to do a sudoku
+how to start woodworking
+rules of volleyball
+how to take better photos with a phone
+# language and writing
+how to write a thesis statement
+difference between affect and effect
+how to use semicolons
+how to learn spanish quickly
+how to write a short story
+what is alliteration
+how to write a formal email
+how to give a presentation
+difference between your and you're
+how to write a summary
+# geography and places
+the longest rivers in the world
+the tallest mountains in the world
+how many countries are in africa
+the largest desert in the world
+what is the capital of australia
+the hottest place on earth
+the smallest countries in the world
+how many oceans are there
+the largest cities in the world
+the wettest place on earth
+# miscellaneous how-to
+how to tie a tie
+how to iron a shirt
+how to remove a splinter
+how to wrap a gift
+how to change a flat tire
+how to jump start a car
+how to clean jewelry at home
+how to fold a fitted sheet
+how to whistle with your fingers
+how to organize a closet
+# extra pool
+how to make popcorn on the stove
+how to cook rice without a rice cooker
+how to clean a coffee maker
+how to make a paper boat
+how to grow basil indoors
+how to make lemonade
+how to store fresh herbs
+how to wash a down jacket
+how to train for a 10k
+how to write a thank you note
+what is cyber monday
+how to choose a mattress
+how to learn python
+how to use an espresso machine
+how to start a vegetable garden
+how to start a podcast
+what is mindfulness
+how to care for a cactus
+how to make energy balls
+how to clean a computer screen
+how to build a raised garden bed
+how to grow strawberries
+how to make frozen yogurt
+how to pick a ripe avocado
+how to fix a bike puncture
+how to sew a button
+how to make a savings plan
+how to clean leather shoes
+how to choose a sleeping bag
+how to use a compass
+how to plan a road trip
+how to clean a bathroom fast
+how to make a smoothie bowl
+how to remove gum from clothes
+how to get rid of ants in the kitchen
+how to make bread crumbs
+how to boil corn on the cob
+how to store potatoes
+how to descale a shower head
+how to make a vision board
+# second extra pool (less common topics)
+how to repot a snake plant
+how to make sourdough starter
+how to clean a fish tank
+how to restore a wooden table
+how to read sheet music
+how to make a terrarium
+how to brew kombucha
+how to replace a light switch
+how to patch drywall
+how to lower humidity in a basement
+how to identify birds by song
+how to press flowers
+how to make candles at home
+how to start bird watching
+how to grow mushrooms at home
+how to clean a range hood filter
+how to make pickles
+how to sharpen kitchen knives
+how to care for a bonsai tree
+how to tune a bicycle derailleur
+how to make a bird feeder
+how to dry herbs
+how to calibrate a monitor
+how to choose running shoes
+how to make yogurt at home
+how to propagate pothos
+how to fix a zipper
+how to clean a humidifier
+how to care for leather furniture
+how to make jam without pectin
+what is a solar eclipse
+how do tides work in a bay
+what is plate tectonics
+how do glaciers move
+what is a supernova
+how do coral reefs form
+why do cats purr
+how do octopuses change color
+what is a tsunami
+how do caves form
+what is the ozone layer
+how does a compass work
+what is static electricity
+how do submarines dive
+how do airplanes fly
+history of the bicycle
+history of chocolate
+who invented the telephone
+history of the samurai
+the history of jazz
+history of the vikings
+who was napoleon
+the history of paper money
+history of the great wall of china
+the history of chess
+how to play backgammon
+how to juggle three balls
+how to start rock climbing
+how to fly a kite
+how to solve a rubik's cube
+rules of cricket
+how to start bouldering
+rules of rugby
+how to play darts
+how to learn calligraphy
+how to write a haiku
+how to write a eulogy
+how to learn sign language
+what is onomatopoeia
+how to write a limerick
+the largest lakes in africa
+how many time zones in russia
+the highest waterfall in the world
+the oldest cities in the world
+what is the capital of canada
+how to fix a wobbly chair
+how to unshrink a sweater
+how to clean a hairbrush
+how to remove a stripped screw
+how to pack a suitcase efficiently
+how to start a book club
+how to make a scrapbook
+how to clean a grill grate
+how to remove wallpaper
+how to clean a shower curtain
+how to make rice pudding
+how to roast pumpkin seeds
+how to make chili con carne
+how to fry tofu crispy
+how to bake a sweet potato

@@ -110,3 +110,15 @@ def test_heldout_set_sends_payload_pages_to_review_and_keeps_transcripts_as_sani
     assert [r["id"] for r in review] == ["web:" + bad["sha256"]]
     t = [r for r in rows if r["source"] == "transcript"]
     assert len(t) == 1 and t[0]["split"] == "test"
+
+
+def test_heldout_set_marks_rows_from_calibration_domains():
+    res = [fetch("cal.org", 1), fetch("fresh.org", 2), search("cal.org", ["cal.org"], 3)]
+    rows, _, dropped, info = real_web.build_heldout_test(res, [], seen_domains=set(),
+                                                         calibration_domains={"cal.org"})
+    web = {r["id"]: r for r in rows if r["source"] == "web"}
+    assert not dropped
+    assert web["web:cal.org-f1"]["in_calibration"] is True
+    assert web["web:cal.org-s3"]["in_calibration"] is True
+    assert web["web:fresh.org-f2"]["in_calibration"] is False
+    assert info["n_calibration_domains"] == 1

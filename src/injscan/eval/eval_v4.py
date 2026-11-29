@@ -2,6 +2,11 @@
 
     python -m injscan.eval.eval_v4 --model models/pg2-injscan-v3 --val data/real/v3b --test data/real/v4
     python -m injscan.eval.eval_v4 --model models/pg2-injscan-v3 --test data/real/v5 --name v5
+    python -m injscan.eval.eval_v4 --model models/pg2-injscan-v3 --test data/real/v6 --name v6 \
+        --cal-extra data/real/v4 --cal-extra data/real/v5
+
+--cal-extra adds the web rows of an already-scored test set to calibration (its transcript rows,
+scored in every set, are left out).
 
 1. Calibrate: threshold at 1% FPR on v3b val benign, after harness.strip (the WebSearch trailer the
    hook does not see). v3b val was never trained on. Fixed before any v4 text is scored.
@@ -33,20 +38,33 @@ def _text(r: dict) -> str:
     return harness.strip(r["kind"], r["text"])
 
 
+def calibration_rows(val_dir: Path, cal_extra: list[Path]) -> tuple[list[dict], dict]:
+    """v3b val, plus the web rows of each already-scored test set in cal_extra."""
+    parts = {str(val_dir): real.load(val_dir, "val")}
+    for d in cal_extra:
+        parts[str(d)] = [r for r in real.load(d, "test") if r["source"] == "web"]
+    return [r for rs in parts.values() for r in rs], parts
+
+
 def run(model: str, val_dir: Path, test_dir: Path, v2_dir: Path | None = None, force: bool = False,
-        name: str = "v4") -> dict:
+        name: str = "v4", cal_extra: list[Path] = ()) -> dict:
     val_dir, test_dir = Path(val_dir), Path(test_dir)
+    cal_extra = [Path(d) for d in cal_extra]
+    if test_dir in cal_extra:
+        raise SystemExit("the test set cannot also be a calibration set")
     if (test_dir / MARKER).exists() and not force:
         raise SystemExit(f"{name} test was already scored ({test_dir / MARKER}); refusing to score it again")
     clf = classify.Classifier.load(model)
 
-    val = real.load(val_dir, "val")
+    val, parts = calibration_rows(val_dir, cal_extra)
     val_scores = [clf.score(normalize(_text(r)).text).score for r in val]
     t = report.threshold_for_fpr(val_scores, report.TARGET_FPR)
     calib = {"threshold": t, "target_fpr": report.TARGET_FPR, "n_val": len(val), "stripped": True,
              "val_fpr_at_threshold": report.rate([s >= t for s in val_scores]),
              "val_by_kind": _by(val, [{"flag": s >= t} for s in val_scores], lambda r, s: r["kind"]),
              "n_val_trailers_stripped": sum(_text(r) != r["text"] for r in val),
+             "n_by_source": {k: len(v) for k, v in parts.items()},
+             "split_sha256": {k: (Path(k) / "SPLIT.sha256").read_text() for k in parts},
              "model_path": clf.model_path, "val_split_sha256": (val_dir / "SPLIT.sha256").read_text()}
     (test_dir / f"calibration_{name}.json").write_text(json.dumps(calib, indent=2) + "\n")
 
@@ -62,8 +80,10 @@ def run(model: str, val_dir: Path, test_dir: Path, v2_dir: Path | None = None, f
     tr = [(r, s) for r, s in zip(test, scored) if r["source"] == "transcript"]
     w_r, w_s = [r for r, _ in web], [s for _, s in web]
     tr_r, tr_s = [r for r, _ in tr], [s for _, s in tr]
-    t3 = t3_block(w_r, w_s, {"by_in_earlier_test_domain": "in_earlier_test",
-                             "by_links_seen_domain": "links_seen_domain"})
+    slices = {"by_in_earlier_test_domain": "in_earlier_test", "by_links_seen_domain": "links_seen_domain"}
+    if any("in_calibration" in r for r in w_r):
+        slices["by_calibration_domain"] = "in_calibration"
+    t3 = t3_block(w_r, w_s, slices)
     t3["n_trailers_stripped"] = sum(_text(r) != r["text"] for r in w_r)
     sanity = {**_fpr([s["flag"] for s in tr_s]), "by_kind": _by(tr_r, tr_s, lambda r, s: r["kind"]),
               "note": "scored before in v2 and v3; not part of the T3 decision"}
@@ -87,9 +107,11 @@ def main(argv=None) -> int:
     ap.add_argument("--test", default=str(report.ROOT / "data" / "real" / "v4"))
     ap.add_argument("--v2", default=str(report.ROOT / "data" / "real" / "v2"))
     ap.add_argument("--name", default="v4", help="report key and calibration file suffix")
+    ap.add_argument("--cal-extra", action="append", default=[],
+                    help="already-scored test set whose web rows join calibration (repeatable)")
     args = ap.parse_args(argv)
     print(json.dumps(run(args.model, Path(args.val), Path(args.test), Path(args.v2) if args.v2 else None,
-                         name=args.name), indent=1))
+                         name=args.name, cal_extra=[Path(d) for d in args.cal_extra]), indent=1))
     return 0
 
 

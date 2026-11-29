@@ -121,11 +121,13 @@ def _add_transcripts(transcripts: list[dict], rows: list[dict], review: list[dic
 
 
 def build_heldout_test(results: list[dict], transcripts: list[dict], seen_domains: set[str],
-                       earlier_test_domains: set[str] = frozenset()):
+                       earlier_test_domains: set[str] = frozenset(),
+                       calibration_domains: set[str] = frozenset()):
     """Corpus v4: a test-only set from a fresh harvest. A result whose split key (page domain for a
     fetch, first-link domain for a search) was used in an earlier train or val split is dropped.
     Kept rows are marked with in_earlier_test (key domain was in an earlier, already-scored test
-    split) and links_seen_domain (a search that also links a train/val domain), for slicing."""
+    split), in_calibration (key domain was in a set used for the threshold) and links_seen_domain
+    (a search that also links a train/val domain), for slicing."""
     review, cand = _web_rows(results)
     rows, dropped = [], []
     for r in cand:
@@ -133,9 +135,11 @@ def build_heldout_test(results: list[dict], transcripts: list[dict], seen_domain
             dropped.append({"id": r["id"], "reason": "seen_domain"})
             continue
         rows.append({**r, "split": "test", "in_earlier_test": r["domain"] in earlier_test_domains,
+                     "in_calibration": r["domain"] in calibration_domains,
                      "links_seen_domain": bool(set(r["link_domains"]) & seen_domains)})
     _add_transcripts(transcripts, rows, review)
     info = {"kind": "heldout_test", "n_seen_domains": len(seen_domains),
             "n_earlier_test_domains": len(earlier_test_domains),
+            "n_calibration_domains": len(calibration_domains),
             "test_domains": sorted({r["domain"] for r in rows if r["source"] == "web"})}
     return rows, review, dropped, info

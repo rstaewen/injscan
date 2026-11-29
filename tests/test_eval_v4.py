@@ -65,3 +65,33 @@ def test_scoring_twice_is_refused(env):
     eval_v4.run("/fake", vd, td)
     with pytest.raises(SystemExit):
         eval_v4.run("/fake", vd, td)
+
+
+def test_extra_calibration_dirs_add_their_web_test_rows(env):
+    vd, td = build(env)
+    # an already-scored test set reused for calibration: 100 web rows (10 high) + a transcript row
+    old = [web(i, "test", "webfetch", ("VALHIGH " if i < 10 else "") + "an old test page", "c.org")
+           for i in range(100)]
+    old += [{"id": "tr:9", "split": "test", "source": "transcript", "kind": "webfetch", "domain": "x.org",
+             "label": 0, "text": "VALHIGH transcript"}]
+    cd = env / "v5"
+    real.freeze(old, [], cd, {"kind": "heldout_test"})
+    out = eval_v4.run("/fake", vd, td, cal_extra=[cd], name="v6")
+    c = out["calibration"]
+    assert c["n_val"] == 200  # 100 v3b val + 100 web rows of v5 test; the transcript row is left out
+    assert c["n_by_source"] == {str(vd): 100, str(cd): 100}
+    assert set(c["split_sha256"]) == {str(vd), str(cd)}
+    # 15 of 200 calibration rows score 0.9: 1% FPR needs a threshold above them
+    assert c["threshold"] > 0.9
+
+
+def test_calibration_domain_slice_is_reported_when_marked(env):
+    vd, td = build(env)
+    rows = real.load(td, "test")
+    for i, r in enumerate(rows):
+        if r["source"] == "web":
+            r["in_calibration"] = i % 2 == 1
+    nd = env / "v6"
+    real.freeze(rows, [], nd, {"kind": "heldout_test"})
+    out = eval_v4.run("/fake", vd, nd, name="v6")
+    assert set(out["T3_web"]["by_calibration_domain"]) == {"True", "False"}

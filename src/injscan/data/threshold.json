@@ -1,10 +1,24 @@
 {
-  "threshold": 0.0001713609526632354,
-  "target_fpr": 0.01,
-  "n_val_benign": 745,
-  "val_fpr_at_threshold": 0.009395973154362415,
-  "split_sha256": "ae1e49b0c0fbe9773f02f8ac7eae661343c70e019c7e6c91ed4f7ac14576f8ef  train.jsonl\n92fd576e1f257133b9b266a905b563f1bde2aabc9eb725a962ac257481a0f7d4  val.jsonl\nfd093cae934ad9207aac21899024e478acd5c6eae3650b01752c02a18f5d5b55  test.jsonl\n3b8ae3b4f413336d44b11344c05b04e9f69d34ee94130197d0404f3555f5e6ea  judge_targeted.jsonl\n",
+  "threshold": 0.0012233793968334796,
+  "target_fpr": 0.005,
+  "t3_bar": 0.01,
+  "n_val_benign": 2409,
+  "val_fpr_at_threshold": 0.0049813200498132005,
+  "stripped": true,
+  "calibration_file": "data/real/v7/calibration_v7.json",
+  "n_by_source": {
+    "data/real/v3b": 600,
+    "data/real/v4": 586,
+    "data/real/v5": 589,
+    "data/real/v6": 634
+  },
+  "split_sha256": {
+    "data/real/v3b": "c78a08c050da4813c0cab90ce79111f31de64f026e258aceec097270e0cbddb2  train.jsonl\n6e05b912a19b7b99aaf6ef1e90e947f4947aabe9d924e87891a5f400f17eca2e  val.jsonl\n64030a5613b35fb548fac60ab9a424cba34e050df7e245486cea3f29bf072bbf  test.jsonl\ne3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  review.jsonl\na26029fedee8f70dc1143c7af8515fbc6f37ed56cb6426e1b667b1232cafb38a  info.json\n",
+    "data/real/v4": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  train.jsonl\ne3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  val.jsonl\n421be61d418bd30e5f2882fafe14c215570b90c15736534a7a78fd98211a7bf7  test.jsonl\ne3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  review.jsonl\nca0aed3f3e1dc1e53df1a52af1ca16d9cf37202291029cf55896d6a19f2f7226  info.json\n",
+    "data/real/v5": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  train.jsonl\ne3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  val.jsonl\nf01994dbab7dc697debce3efaff04332557f179dc9ba07b8cab37dc52b7bbb53  test.jsonl\ne3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  review.jsonl\n619c3b5fabe03f7f9ba49b223a69e2c10b2994e7983a3a0dd861c4a9bc9cdd3b  info.json\n",
+    "data/real/v6": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  train.jsonl\ne3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  val.jsonl\n37903efa70c034b15c469789be95ab589a5728777a6b9f5e03d638501368c4b3  test.jsonl\ne3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  review.jsonl\nabb1600b3cd6d8308d861a36bf406a4005f7d1bc948baa6ebc6207f3f6dc91ce  info.json\n"
+  },
   "model": "meta-llama/Llama-Prompt-Guard-2-86M",
-  "model_path": "/Users/randalstaewen/Development/injscan/models/pg2-injscan-v1",
+  "model_path": "/Users/randalstaewen/Development/injscan/models/pg2-injscan-v3",
   "device": "cpu"
 }

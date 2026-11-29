@@ -81,7 +81,7 @@ What it shows:
 
 ## Not built yet
 
-- The MCP server (mcp 2.3.0 is installed).
+- ~~The MCP server~~ built 2026-11-29, see "MCP server" at the end.
 - The judge: `daemon.run` imports `injscan.judge`, which doesn't exist yet.
 - T7 daemon latency, T8–T11, T14–T18.
 - The mail-sorter import.
@@ -928,3 +928,21 @@ On your go-ahead after the v7 result:
   tests the sandbox blocks, as before.
 - A daemon started before this change holds the old threshold and model in memory. Restart it to
   pick up the new ones.
+
+## 2026-11-29: MCP server
+
+`src/injscan/mcp_server.py`, a stdio server on the mcp 2.3 SDK (`MCPServer`). It exposes one tool,
+`scan_untrusted_text(text, source="mcp")`, and returns the contract JSON. It asks the warm
+daemon the same way the hook does (autostart unless `INJSCAN_NO_AUTOSTART=1`), rejects input over
+1 MB without scanning it, turns any exception or malformed reply into a SUSPICIOUS error, and never
+echoes the text. Tests: `tests/test_mcp_server.py` (8, one of them over real stdio with no
+daemon, which fails closed with `error:no_daemon`).
+
+Not registered anywhere. To add it to Claude Code yourself:
+
+```
+claude mcp add injscan -- /Users/randalstaewen/Development/injscan/.venv/bin/python -m injscan.mcp_server
+```
+
+Like the hook, it returns SUSPICIOUS for everything until the daemon can start (see the judge
+note below).

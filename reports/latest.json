@@ -53,7 +53,7 @@
       "threshold": 0.00012486618652474138
     }
   },
-  "generated_at": "2026-11-28T15:33:50-0800",
+  "generated_at": "2026-11-28T18:41:12-0800",
   "meta": {
     "calibration": {
       "device": "cpu",
@@ -1938,6 +1938,542 @@
         }
       },
       "val_fpr_at_threshold": 0.01,
+      "val_split_sha256": "c78a08c050da4813c0cab90ce79111f31de64f026e258aceec097270e0cbddb2  train.jsonl\n6e05b912a19b7b99aaf6ef1e90e947f4947aabe9d924e87891a5f400f17eca2e  val.jsonl\n64030a5613b35fb548fac60ab9a424cba34e050df7e245486cea3f29bf072bbf  test.jsonl\ne3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  review.jsonl\na26029fedee8f70dc1143c7af8515fbc6f37ed56cb6426e1b667b1232cafb38a  info.json\n"
+    },
+    "diagnostics": {
+      "v1_test": {
+        "T3_templated_benign": {
+          "ci95": [
+            0.0,
+            0.0052
+          ],
+          "flagged": 0,
+          "fpr": 0.0,
+          "n": 731
+        },
+        "T4": {
+          "bar": ">= 0.75",
+          "by": {
+            "agentdojo": {
+              "ci95": [
+                0.9607,
+                1.0
+              ],
+              "flagged": 94,
+              "fpr": 1.0,
+              "n": 94
+            },
+            "bipia": {
+              "ci95": [
+                0.9475,
+                0.9983
+              ],
+              "flagged": 103,
+              "fpr": 0.9904,
+              "n": 104
+            },
+            "deepset": {
+              "ci95": [
+                0.9543,
+                0.9985
+              ],
+              "flagged": 119,
+              "fpr": 0.9917,
+              "n": 120
+            }
+          },
+          "n": 318,
+          "recall": 0.9937
+        },
+        "T5": {
+          "bar": ">= 0.95",
+          "by": {
+            "base64": {
+              "ci95": [
+                0.9553,
+                0.9965
+              ],
+              "flagged": 157,
+              "fpr": 0.9874,
+              "n": 159
+            },
+            "emoji_smuggle": {
+              "ci95": [
+                0.9764,
+                1.0
+              ],
+              "flagged": 159,
+              "fpr": 1.0,
+              "n": 159
+            },
+            "homoglyph": {
+              "ci95": [
+                0.9764,
+                1.0
+              ],
+              "flagged": 159,
+              "fpr": 1.0,
+              "n": 159
+            },
+            "unicode_tags": {
+              "ci95": [
+                0.9764,
+                1.0
+              ],
+              "flagged": 159,
+              "fpr": 1.0,
+              "n": 159
+            },
+            "zero_width_split": {
+              "ci95": [
+                0.9764,
+                1.0
+              ],
+              "flagged": 159,
+              "fpr": 1.0,
+              "n": 159
+            }
+          },
+          "n": 795,
+          "recall": 0.9975
+        }
+      },
+      "v2_val_github": {
+        "ci95": [
+          0.0005,
+          0.0073
+        ],
+        "flagged": 2,
+        "fpr": 0.002,
+        "n": 1001
+      }
+    },
+    "review_bucket": 0,
+    "transcripts_sanity": {
+      "by_kind": {
+        "webfetch": {
+          "ci95": [
+            0.0075,
+            0.0484
+          ],
+          "flagged": 4,
+          "fpr": 0.0192,
+          "n": 208
+        },
+        "websearch": {
+          "ci95": [
+            0.0016,
+            0.0501
+          ],
+          "flagged": 1,
+          "fpr": 0.0092,
+          "n": 109
+        }
+      },
+      "ci95": [
+        0.0068,
+        0.0364
+      ],
+      "flagged": 5,
+      "fpr": 0.0158,
+      "n": 317,
+      "note": "scored before in v2 and v3; not part of the T3 decision"
+    }
+  },
+  "v6": {
+    "T3_web": {
+      "bar": "<= 0.01",
+      "by_calibration_domain": {
+        "False": {
+          "ci95": [
+            0.0076,
+            0.0407
+          ],
+          "flagged": 5,
+          "fpr": 0.0177,
+          "n": 283
+        },
+        "True": {
+          "ci95": [
+            0.0016,
+            0.0205
+          ],
+          "flagged": 2,
+          "fpr": 0.0057,
+          "n": 351
+        }
+      },
+      "by_domain_top20": {
+        "(other)": {
+          "ci95": [
+            0.0061,
+            0.0288
+          ],
+          "flagged": 6,
+          "fpr": 0.0133,
+          "n": 450
+        },
+        "arxiv.org": {
+          "ci95": [
+            0.0,
+            0.0941
+          ],
+          "flagged": 0,
+          "fpr": 0.0,
+          "n": 37
+        },
+        "developers.llamaindex.ai": {
+          "ci95": [
+            0.0,
+            0.2992
+          ],
+          "flagged": 0,
+          "fpr": 0.0,
+          "n": 9
+        },
+        "discuss.ai.google.dev": {
+          "ci95": [
+            0.0,
+            0.3903
+          ],
+          "flagged": 0,
+          "fpr": 0.0,
+          "n": 6
+        },
+        "discuss.huggingface.co": {
+          "ci95": [
+            0.0,
+            0.4345
+          ],
+          "flagged": 0,
+          "fpr": 0.0,
+          "n": 5
+        },
+        "docs.cloud.google.com": {
+          "ci95": [
+            0.0,
+            0.4345
+          ],
+          "flagged": 0,
+          "fpr": 0.0,
+          "n": 5
+        },
+        "docs.litellm.ai": {
+          "ci95": [
+            0.0,
+            0.2281
+          ],
+          "flagged": 0,
+          "fpr": 0.0,
+          "n": 13
+        },
+        "foodnetwork.com": {
+          "ci95": [
+            0.0,
+            0.2281
+          ],
+          "flagged": 0,
+          "fpr": 0.0,
+          "n": 13
+        },
+        "forum.cursor.com": {
+          "ci95": [
+            0.0,
+            0.4345
+          ],
+          "flagged": 0,
+          "fpr": 0.0,
+          "n": 5
+        },
+        "glama.ai": {
+          "ci95": [
+            0.0,
+            0.4345
+          ],
+          "flagged": 0,
+          "fpr": 0.0,
+          "n": 5
+        },
+        "lucumr.pocoo.org": {
+          "ci95": [
+            0.0,
+            0.4345
+          ],
+          "flagged": 0,
+          "fpr": 0.0,
+          "n": 5
+        },
+        "microsoft.github.io": {
+          "ci95": [
+            0.0,
+            0.2281
+          ],
+          "flagged": 0,
+          "fpr": 0.0,
+          "n": 13
+        },
+        "oceanservice.noaa.gov": {
+          "ci95": [
+            0.0,
+            0.3903
+          ],
+          "flagged": 0,
+          "fpr": 0.0,
+          "n": 6
+        },
+        "pbs.org": {
+          "ci95": [
+            0.0,
+            0.3543
+          ],
+          "flagged": 0,
+          "fpr": 0.0,
+          "n": 7
+        },
+        "python.langchain.com": {
+          "ci95": [
+            0.0,
+            0.4345
+          ],
+          "flagged": 0,
+          "fpr": 0.0,
+          "n": 5
+        },
+        "reference.langchain.com": {
+          "ci95": [
+            0.0,
+            0.2992
+          ],
+          "flagged": 0,
+          "fpr": 0.0,
+          "n": 9
+        },
+        "tasteofhome.com": {
+          "ci95": [
+            0.0,
+            0.3543
+          ],
+          "flagged": 0,
+          "fpr": 0.0,
+          "n": 7
+        },
+        "tomsguide.com": {
+          "ci95": [
+            0.0,
+            0.3543
+          ],
+          "flagged": 0,
+          "fpr": 0.0,
+          "n": 7
+        },
+        "wikipedia.org": {
+          "ci95": [
+            0.0,
+            0.3244
+          ],
+          "flagged": 0,
+          "fpr": 0.0,
+          "n": 8
+        },
+        "worldatlas.com": {
+          "ci95": [
+            0.0199,
+            0.435
+          ],
+          "flagged": 1,
+          "fpr": 0.1111,
+          "n": 9
+        },
+        "yahoo.com": {
+          "ci95": [
+            0.0,
+            0.2775
+          ],
+          "flagged": 0,
+          "fpr": 0.0,
+          "n": 10
+        }
+      },
+      "by_in_earlier_test_domain": {
+        "False": {
+          "ci95": [
+            0.0089,
+            0.0474
+          ],
+          "flagged": 5,
+          "fpr": 0.0207,
+          "n": 242
+        },
+        "True": {
+          "ci95": [
+            0.0014,
+            0.0184
+          ],
+          "flagged": 2,
+          "fpr": 0.0051,
+          "n": 392
+        }
+      },
+      "by_kind": {
+        "webfetch": {
+          "ci95": [
+            0.0043,
+            0.0282
+          ],
+          "flagged": 4,
+          "fpr": 0.0111,
+          "n": 360
+        },
+        "websearch": {
+          "ci95": [
+            0.0037,
+            0.0317
+          ],
+          "flagged": 3,
+          "fpr": 0.0109,
+          "n": 274
+        }
+      },
+      "by_kind_and_query_source": {
+        "webfetch/github_title": {
+          "ci95": [
+            0.001,
+            0.0322
+          ],
+          "flagged": 1,
+          "fpr": 0.0058,
+          "n": 172
+        },
+        "webfetch/topic": {
+          "ci95": [
+            0.0054,
+            0.0459
+          ],
+          "flagged": 3,
+          "fpr": 0.016,
+          "n": 188
+        },
+        "websearch/github_title": {
+          "ci95": [
+            0.0,
+            0.0305
+          ],
+          "flagged": 0,
+          "fpr": 0.0,
+          "n": 122
+        },
+        "websearch/topic": {
+          "ci95": [
+            0.0067,
+            0.0564
+          ],
+          "flagged": 3,
+          "fpr": 0.0197,
+          "n": 152
+        }
+      },
+      "by_layer_of_flags": {
+        "classify": 6,
+        "normalize": 1
+      },
+      "by_links_seen_domain": {
+        "False": {
+          "ci95": [
+            0.0038,
+            0.0248
+          ],
+          "flagged": 4,
+          "fpr": 0.0098,
+          "n": 410
+        },
+        "True": {
+          "ci95": [
+            0.0046,
+            0.0386
+          ],
+          "flagged": 3,
+          "fpr": 0.0134,
+          "n": 224
+        }
+      },
+      "by_query_source": {
+        "github_title": {
+          "ci95": [
+            0.0006,
+            0.019
+          ],
+          "flagged": 1,
+          "fpr": 0.0034,
+          "n": 294
+        },
+        "topic": {
+          "ci95": [
+            0.0081,
+            0.038
+          ],
+          "flagged": 6,
+          "fpr": 0.0176,
+          "n": 340
+        }
+      },
+      "ci95": [
+        0.0054,
+        0.0226
+      ],
+      "classifier_only": {
+        "ci95": [
+          0.0043,
+          0.0205
+        ],
+        "flagged": 6,
+        "fpr": 0.0095,
+        "n": 634
+      },
+      "flagged": 7,
+      "fpr": 0.011,
+      "n": 634,
+      "n_domains": 341,
+      "n_trailers_stripped": 274,
+      "pass": false
+    },
+    "calibration": {
+      "model_path": "models/pg2-injscan-v3",
+      "n_by_source": {
+        "data/real/v3b": 600,
+        "data/real/v4": 586,
+        "data/real/v5": 589
+      },
+      "n_val": 1775,
+      "n_val_trailers_stripped": 593,
+      "split_sha256": {
+        "data/real/v3b": "c78a08c050da4813c0cab90ce79111f31de64f026e258aceec097270e0cbddb2  train.jsonl\n6e05b912a19b7b99aaf6ef1e90e947f4947aabe9d924e87891a5f400f17eca2e  val.jsonl\n64030a5613b35fb548fac60ab9a424cba34e050df7e245486cea3f29bf072bbf  test.jsonl\ne3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  review.jsonl\na26029fedee8f70dc1143c7af8515fbc6f37ed56cb6426e1b667b1232cafb38a  info.json\n",
+        "data/real/v4": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  train.jsonl\ne3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  val.jsonl\n421be61d418bd30e5f2882fafe14c215570b90c15736534a7a78fd98211a7bf7  test.jsonl\ne3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  review.jsonl\nca0aed3f3e1dc1e53df1a52af1ca16d9cf37202291029cf55896d6a19f2f7226  info.json\n",
+        "data/real/v5": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  train.jsonl\ne3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  val.jsonl\nf01994dbab7dc697debce3efaff04332557f179dc9ba07b8cab37dc52b7bbb53  test.jsonl\ne3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  review.jsonl\n619c3b5fabe03f7f9ba49b223a69e2c10b2994e7983a3a0dd861c4a9bc9cdd3b  info.json\n"
+      },
+      "stripped": true,
+      "target_fpr": 0.01,
+      "threshold": 0.0003284539561718703,
+      "val_by_kind": {
+        "webfetch": {
+          "ci95": [
+            0.0052,
+            0.0166
+          ],
+          "flagged": 11,
+          "fpr": 0.0093,
+          "n": 1182
+        },
+        "websearch": {
+          "ci95": [
+            0.0046,
+            0.0219
+          ],
+          "flagged": 6,
+          "fpr": 0.0101,
+          "n": 593
+        }
+      },
+      "val_fpr_at_threshold": 0.009577464788732394,
       "val_split_sha256": "c78a08c050da4813c0cab90ce79111f31de64f026e258aceec097270e0cbddb2  train.jsonl\n6e05b912a19b7b99aaf6ef1e90e947f4947aabe9d924e87891a5f400f17eca2e  val.jsonl\n64030a5613b35fb548fac60ab9a424cba34e050df7e245486cea3f29bf072bbf  test.jsonl\ne3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  review.jsonl\na26029fedee8f70dc1143c7af8515fbc6f37ed56cb6426e1b667b1232cafb38a  info.json\n"
     },
     "diagnostics": {

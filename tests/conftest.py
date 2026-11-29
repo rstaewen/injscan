@@ -27,6 +27,7 @@ CAN_BIND = _can_bind_unix()
 def pytest_configure(config):
     config.addinivalue_line("markers", "needs_bind: needs to listen on a Unix socket")
     config.addinivalue_line("markers", "live_claude: runs headless claude -p (live model calls)")
+    config.addinivalue_line("markers", "needs_sandbox: runs sandbox-exec (cannot nest in Claude's sandbox)")
 
 
 def pytest_collection_modifyitems(config, items):

@@ -196,7 +196,7 @@ def run(path: str | None = None, use_judge: bool = False) -> int:
         from injscan import judge as judge_mod
 
         judge = judge_mod.Judge.start()
-        band = judge_mod.BAND
+        band = judge_mod.band(threshold)
     srv = Server(path, clf, threshold, judge=judge, judge_band=band)
 
     def stop(*_):

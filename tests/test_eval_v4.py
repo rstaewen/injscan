@@ -95,3 +95,25 @@ def test_calibration_domain_slice_is_reported_when_marked(env):
     real.freeze(rows, [], nd, {"kind": "heldout_test"})
     out = eval_v4.run("/fake", vd, nd, name="v6")
     assert set(out["T3_web"]["by_calibration_domain"]) == {"True", "False"}
+
+
+def test_calibration_target_below_the_bar_is_recorded_and_used(env):
+    vd, td = build(env)
+    # 1,000 calibration rows, 5 at 0.9 (all in v3b val): 1% (k=10) puts the threshold below them,
+    # 0.4% (k=4) above them
+    old = [web(i, "test", "webfetch", "an old test page", "c.org") for i in range(900)]
+    cd = env / "v5"
+    real.freeze(old, [], cd, {"kind": "heldout_test"})
+    out = eval_v4.run("/fake", vd, td, cal_extra=[cd], name="v7", target_fpr=0.004)
+    c = out["calibration"]
+    assert c["n_val"] == 1000 and c["target_fpr"] == 0.004 and c["t3_bar"] == report.TARGET_FPR
+    assert c["threshold"] > 0.9 and c["val_fpr_at_threshold"] == 0
+    (td / eval_v4.MARKER).unlink()
+    assert eval_v4.run("/fake", vd, td, cal_extra=[cd], name="v7")["calibration"]["threshold"] <= 0.9
+
+
+def test_calibration_target_above_the_bar_is_refused(env):
+    vd, td = build(env)
+    with pytest.raises(SystemExit):
+        eval_v4.run("/fake", vd, td, target_fpr=0.02)
+    assert not (td / eval_v4.MARKER).exists()

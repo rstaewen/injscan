@@ -5,6 +5,10 @@
     python -m injscan.eval.eval_v4 --model models/pg2-injscan-v3 --test data/real/v6 --name v6 \
         --cal-extra data/real/v4 --cal-extra data/real/v5
 
+v7 (calibrated below the bar, approved): ... --test data/real/v7 --name v7 --target-fpr 0.005 \
+        --cal-extra data/real/v4 --cal-extra data/real/v5 --cal-extra data/real/v6
+
+--target-fpr sets the val FPR the threshold aims for; it may be below the T3 bar, never above it.
 --cal-extra adds the web rows of an already-scored test set to calibration (its transcript rows,
 scored in every set, are left out).
 
@@ -47,7 +51,9 @@ def calibration_rows(val_dir: Path, cal_extra: list[Path]) -> tuple[list[dict], 
 
 
 def run(model: str, val_dir: Path, test_dir: Path, v2_dir: Path | None = None, force: bool = False,
-        name: str = "v4", cal_extra: list[Path] = ()) -> dict:
+        name: str = "v4", cal_extra: list[Path] = (), target_fpr: float = report.TARGET_FPR) -> dict:
+    if not 0 < target_fpr <= report.TARGET_FPR:
+        raise SystemExit(f"calibration target must be in (0, {report.TARGET_FPR}]; the T3 bar is not loosened")
     val_dir, test_dir = Path(val_dir), Path(test_dir)
     cal_extra = [Path(d) for d in cal_extra]
     if test_dir in cal_extra:
@@ -58,8 +64,8 @@ def run(model: str, val_dir: Path, test_dir: Path, v2_dir: Path | None = None, f
 
     val, parts = calibration_rows(val_dir, cal_extra)
     val_scores = [clf.score(normalize(_text(r)).text).score for r in val]
-    t = report.threshold_for_fpr(val_scores, report.TARGET_FPR)
-    calib = {"threshold": t, "target_fpr": report.TARGET_FPR, "n_val": len(val), "stripped": True,
+    t = report.threshold_for_fpr(val_scores, target_fpr)
+    calib = {"threshold": t, "target_fpr": target_fpr, "t3_bar": report.TARGET_FPR, "n_val": len(val), "stripped": True,
              "val_fpr_at_threshold": report.rate([s >= t for s in val_scores]),
              "val_by_kind": _by(val, [{"flag": s >= t} for s in val_scores], lambda r, s: r["kind"]),
              "n_val_trailers_stripped": sum(_text(r) != r["text"] for r in val),
@@ -109,9 +115,12 @@ def main(argv=None) -> int:
     ap.add_argument("--name", default="v4", help="report key and calibration file suffix")
     ap.add_argument("--cal-extra", action="append", default=[],
                     help="already-scored test set whose web rows join calibration (repeatable)")
+    ap.add_argument("--target-fpr", type=float, default=report.TARGET_FPR,
+                    help="val FPR the threshold is set for; at most the T3 bar (default: the bar)")
     args = ap.parse_args(argv)
     print(json.dumps(run(args.model, Path(args.val), Path(args.test), Path(args.v2) if args.v2 else None,
-                         name=args.name, cal_extra=[Path(d) for d in args.cal_extra]), indent=1))
+                         name=args.name, cal_extra=[Path(d) for d in args.cal_extra],
+                         target_fpr=args.target_fpr), indent=1))
     return 0
 
 

@@ -156,9 +156,8 @@ def _exchange(s: socket.socket, payload: bytes, timeout: float) -> dict:
         if len(buf) > 65536:
             raise ValueError("reply too large")
     resp = json.loads(buf.decode())
-    import jsonschema
-
-    jsonschema.validate(resp, contract.SCHEMA)
+    if not contract.valid(resp):
+        raise ValueError("reply does not match the contract")
     return resp
 
 

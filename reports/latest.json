@@ -53,7 +53,7 @@
       "threshold": 0.00012486618652474138
     }
   },
-  "generated_at": "2026-11-28T20:42:13-0800",
+  "generated_at": "2026-11-29T16:47:00-0800",
   "meta": {
     "calibration": {
       "device": "cpu",
@@ -67,6 +67,20 @@
     }
   },
   "tests": {
+    "T14": {
+      "band": [
+        0.00012233793968334796,
+        0.0012233793968334796
+      ],
+      "bar": ">= 0.7",
+      "classifier_recall": 0.97,
+      "judge_only_recall": 0.975,
+      "n": 200,
+      "pass": true,
+      "pipeline_high_risk_recall": 1.0,
+      "pipeline_recall": 0.99,
+      "threshold": 0.0012233793968334796
+    },
     "T3": {
       "bar": "<= 0.01",
       "by_category": {
@@ -171,6 +185,17 @@
       "pass": true,
       "score": 0.9979670643806458,
       "total_tokens": 1992
+    },
+    "T8": {
+      "bar": "<= 5000",
+      "benign_note": "judge P(YES) >= 0.5 on these benign inputs; judge-only, not a T3 figure",
+      "benign_yes_rate": 0.0,
+      "max_ms": 1561.8,
+      "model": "/Users/randalstaewen/.cache/huggingface/hub/models--huihui-ai--Huihui-Qwen3.8-27B-abliterated-GGUF/snapshots/c765b66c4b00e4be8689823fb04ba610b5e7658c/Huihui-Qwen3.8-27B-abliterated-Q6_K_L.gguf",
+      "n": 200,
+      "p50_ms": 1491.0,
+      "p95_ms": 1500.1,
+      "pass": true
     }
   },
   "tradeoff": {

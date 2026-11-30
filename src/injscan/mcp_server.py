@@ -13,7 +13,6 @@ from __future__ import annotations
 import time
 from collections.abc import Callable
 
-import jsonschema
 from mcp.server.mcpserver import MCPServer
 
 from injscan import contract, pipeline
@@ -35,7 +34,8 @@ def safe_scan(scan: Scan, text: str, source: str) -> dict:
                 "layer": "limit", "ms": int((time.perf_counter() - t0) * 1000)}
     try:
         resp = scan(text, source)
-        jsonschema.validate(resp, contract.SCHEMA)
+        if not contract.valid(resp):
+            raise ValueError("reply does not match the contract")
         return resp
     except Exception as e:  # noqa: BLE001 - never return without a verdict, never echo the text
         return contract.error(f"error:{type(e).__name__.lower()[:40]}", int((time.perf_counter() - t0) * 1000))

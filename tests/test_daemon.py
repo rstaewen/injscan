@@ -155,3 +155,8 @@ def test_stale_socket_file_is_replaced(sock):
         assert daemon.request({"text": "hi"}, sock=sock)["verdict"] == "CLEAN"
     finally:
         srv.shutdown_and_cleanup()
+
+
+def test_socket_path_over_the_macos_limit_is_named_as_such():
+    r = daemon.request({"text": "hi"}, sock="/" + "a" * 200 + "/sock")
+    assert r["verdict"] == "SUSPICIOUS" and r["reasons"] == ["error:sock_path_too_long"]

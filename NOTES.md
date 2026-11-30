@@ -1105,3 +1105,15 @@ To run, from your terminal:
     cd ~/Development/injscan && make t15
     cd ~/Development/injscan && .venv/bin/python -m injscan.eval.accept check
 
+
+### 2026-11-29: first `make accept` run stopped in pytest; fixed
+
+One failure: `test_stdio_server_fails_closed_without_a_daemon` got `error:socket` instead of
+`error:no_daemon`. macOS limits a Unix socket path to 104 bytes including the NUL, and pytest's
+`tmp_path` in Randal's terminal made the path about 130 bytes, so `connect` failed on length
+before it could find there was no daemon. Inside Claude's sandbox `TMPDIR` is shorter, so it
+passed there. The test now uses a short nonexistent path. The client returns
+`error:sock_path_too_long` for an over-long path (still SUSPICIOUS), and the accept runner stops
+with a clear message if its temp socket path would be too long (in Randal's `TMPDIR` it is about
+81 bytes). Because pytest failed, `local` never ran; the `check` output after it is the same as
+before.

@@ -91,11 +91,11 @@ def test_oversized_input_is_suspicious_without_scanning():
     assert called == []
 
 
-def test_stdio_server_fails_closed_without_a_daemon(tmp_path):
+def test_stdio_server_fails_closed_without_a_daemon():
     """The real entry point over stdio, with no daemon at the socket and autostart off."""
     params = StdioServerParameters(
         command=sys.executable, args=["-m", "injscan.mcp_server"],
-        env={"INJSCAN_SOCK": str(tmp_path / "none.sock"), "INJSCAN_NO_AUTOSTART": "1",
+        env={"INJSCAN_SOCK": "/nonexistent/injscan/none.sock", "INJSCAN_NO_AUTOSTART": "1",
              "PYTHONPATH": os.pathsep.join(sys.path)})
     out, raw = call(params, {"text": CANARY})
     jsonschema.validate(out, contract.SCHEMA)

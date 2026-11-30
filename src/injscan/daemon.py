@@ -24,6 +24,7 @@ from pathlib import Path
 from injscan import contract, pipeline
 
 DEFAULT_SOCK = str(Path.home() / ".injscan" / "sock")
+SUN_PATH_MAX = 103  # macOS sockaddr_un.sun_path is 104 bytes, including the trailing NUL
 MAX_REQUEST_BYTES = int(pipeline.MAX_BYTES * 1.5)
 
 
@@ -169,6 +170,8 @@ def request(req: dict, sock: str | None = None, timeout: float = 2.8) -> dict:
     if isinstance(text, str) and len(text.encode("utf-8", errors="surrogatepass")) > pipeline.MAX_BYTES:
         return {"verdict": contract.SUSPICIOUS, "score": 1.0, "reasons": ["input_too_large"],
                 "layer": "limit", "ms": int((time.perf_counter() - t0) * 1000)}
+    if len(os.fsencode(path)) > SUN_PATH_MAX:
+        return contract.error("error:sock_path_too_long", int((time.perf_counter() - t0) * 1000))
     try:
         payload = json.dumps(req, ensure_ascii=False).encode("utf-8", errors="surrogatepass")
         with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as s:

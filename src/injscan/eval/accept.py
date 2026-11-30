@@ -164,6 +164,8 @@ def running_daemon(ready_timeout: float = 180.0):
 
     d = tempfile.mkdtemp(prefix="injscan-accept-")
     sock = os.path.join(d, "run", "sock")
+    if len(os.fsencode(sock)) > daemon.SUN_PATH_MAX:
+        raise RuntimeError(f"socket path {sock} is over the {daemon.SUN_PATH_MAX}-byte limit; set a shorter TMPDIR")
     log = open(os.path.join(d, "daemon.log"), "w+b")  # noqa: SIM115
     proc = subprocess.Popen([PY, "-m", "injscan.cli", "daemon", "--sock", sock], stdin=subprocess.DEVNULL,
                             stdout=log, stderr=log, start_new_session=True)

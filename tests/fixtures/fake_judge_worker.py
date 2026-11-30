@@ -19,6 +19,13 @@ if mode == "noready":
     time.sleep(60)
 elif mode.startswith("p="):
     judge_worker.serve(lambda text: float(mode[2:]), sys.stdin, sys.stdout)
+elif mode.startswith("error="):
+    err = type(mode[6:], (Exception,), {})
+
+    def boom(text):
+        raise err()
+
+    judge_worker.serve(boom, sys.stdin, sys.stdout)
 elif mode == "stall":
     judge_worker.serve(lambda text: time.sleep(60) or 0.0, sys.stdin, sys.stdout)
 elif mode == "die":

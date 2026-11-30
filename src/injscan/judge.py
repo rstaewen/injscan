@@ -183,6 +183,9 @@ class Judge:
                                       + b"\n")
                 self.proc.stdin.flush()
                 reply = self._readline(self.timeout)
+                if isinstance(reply, dict) and isinstance(reply.get("error"), str):
+                    name = "".join(c for c in reply["error"][:40] if c.isalnum() or c == "_")
+                    raise JudgeError(f"judge worker error: {name}")
                 p = reply.get("p_yes") if isinstance(reply, dict) else None
                 if isinstance(p, bool) or not isinstance(p, (int, float)) or not 0.0 <= p <= 1.0:
                     raise JudgeError("judge reply has no valid probability")

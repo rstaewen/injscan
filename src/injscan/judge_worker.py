@@ -67,7 +67,9 @@ class LlamaBackend:
                 + self.llm.tokenize(tail.encode(), add_bos=False, special=True))
         self.llm.reset()
         self.llm.eval(toks)
-        logits = self.llm.scores[self.llm.n_tokens - 1]
+        # With logits_all=False, llama-cpp-python never copies logits into `llm.scores`, which holds
+        # only n_batch rows of uninitialized memory. Read the last position straight from the context.
+        logits = self.llm._ctx.get_logits_ith(-1)
         return judge.p_yes_from_logits(float(logits[self.yes]), float(logits[self.no]))
 
 

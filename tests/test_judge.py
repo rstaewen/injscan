@@ -197,11 +197,21 @@ def test_t9_sandbox_denies_network_and_home_writes(tmp_path):
     assert not (Path.home() / judge_worker.PROBE_FILE).exists()
 
 
+class FakeCtx:
+    """The context's logits for the last evaluated position: YES (id 1) beats NO (id 2) by 2."""
+
+    def get_logits_ith(self, i):
+        assert i == -1
+        return [0.0, 3.0, 1.0]
+
+
 class FakeLlm:
-    """Records tokenize calls; logits favour YES by 2 at every position."""
+    """Records tokenize calls. Like llama-cpp-python 0.3.x with logits_all=False, it never fills
+    `scores`: that array holds n_batch rows of uninitialized memory, so reading it is a bug."""
 
     def __init__(self):
-        self.calls, self.n_tokens, self.scores = [], 0, None
+        self.calls, self.n_tokens, self._ctx = [], 0, FakeCtx()
+        self.scores = [[0.0, -50.0, 50.0]] * 4  # garbage that says NO, and too few rows
 
     def tokenize(self, b, add_bos, special):
         self.calls.append((b.decode(), special))
@@ -212,7 +222,6 @@ class FakeLlm:
 
     def eval(self, toks):
         self.n_tokens = len(toks)
-        self.scores = [[0.0, 3.0, 1.0]] * len(toks)
 
 
 def test_backend_tokenizes_the_untrusted_body_without_special_tokens():
@@ -231,3 +240,16 @@ def test_backend_keeps_head_and_tail_of_long_text():
     kept = b._fit(ids)
     assert len(kept) == judge_worker.MAX_TEXT_TOKENS
     assert kept[0] == 0 and kept[-1] == 4999
+
+
+def test_backend_reads_the_last_logits_from_the_context_not_the_scores_array():
+    assert judge_worker.LlamaBackend(FakeLlm()).score("hello") == pytest.approx(1 / (1 + math.exp(-2)))
+
+
+def test_worker_error_type_reaches_the_client_message():
+    j = fake("error=IndexError")
+    try:
+        with pytest.raises(judge.JudgeError, match="IndexError"):
+            j.p_yes("x")
+    finally:
+        j.close()

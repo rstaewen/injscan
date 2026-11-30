@@ -955,8 +955,8 @@ process inside the sandbox). Off by default; `injscan daemon --judge` turns it o
 
 - **Model:** `INJSCAN_JUDGE_MODEL`, else the only Qwen 3.8 GGUF on this machine:
   `huihui-ai/Huihui-Qwen3.8-27B-abliterated-GGUF`, Q6_K_L, 25 GB, already in the HF cache. It is an
-  abliterated community build (refusal direction removed), not an official Qwen release. For a
-  one-token YES/NO reader that probably doesn't matter, but it is your call. The Ollama `qwen3.8`
+  abliterated community build (refusal direction removed), not an official Qwen release. Randal
+  approved it on 2026-11-29 ("using the abliterated model should be fine"). The Ollama `qwen3.8`
   copy is in Ollama's MLX format, which llama.cpp can't load. A smaller official GGUF would need a
   new Hugging Face download, which the rules don't cover. Nothing was downloaded.
 - **Runtime:** llama-cpp-python 0.3.38 (installed from PyPI with uv, Metal build), in-process in
@@ -1017,3 +1017,22 @@ The real model has not run through this code. In Claude's sandbox, llama.cpp sto
 `ggml_metal_init: failed to create command queue`, even with `n_gpu_layers=0`. Everything else is
 tested against a fake worker that speaks the same protocol: `tests/test_judge.py` (22) and
 `tests/test_judge_eval.py` (4).
+
+### 2026-11-29: first live judge run failed; fixed
+
+- **T9 passed** in Randal's terminal (`INJSCAN_REQUIRE_SANDBOX=1`): network and home writes denied
+  inside the worker's sandbox, its temp dir writable.
+- **The judge eval stopped on its first call** with `judge reply has no valid probability`. The
+  worker had replied `{"error": ...}` and the client dropped the type. Cause: with
+  `logits_all=False`, llama-cpp-python 0.3.38 never copies logits into `Llama.scores` (that code
+  is commented out in `eval`), and `scores` has only `n_batch` = 512 rows. Indexing row
+  `n_tokens - 1` (about 1,100) raised IndexError. A prompt under 512 tokens would have read
+  uninitialized memory as a probability and returned it with no error.
+- **Fix:** the worker reads the last position's logits from the context
+  (`llm._ctx.get_logits_ith(-1)`). `eval` marks the last token of every batch for logits, so that
+  is the answer position. The fake model in the tests now leaves `scores` as wrong garbage, so the
+  old read fails the test. The client's JudgeError now names the worker's error type (letters,
+  digits and `_` only, 40 chars max), so the next failure says what happened.
+- `_ctx` is a private attribute of llama-cpp-python. Pin 0.3.38 or recheck this line when upgrading.
+- The live T8/T14 run is still pending; it needs Randal's terminal again.
+

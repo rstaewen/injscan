@@ -1117,3 +1117,28 @@ passed there. The test now uses a short nonexistent path. The client returns
 with a clear message if its temp socket path would be too long (in Randal's `TMPDIR` it is about
 81 bytes). Because pytest failed, `local` never ran; the `check` output after it is the same as
 before.
+
+### 2026-11-29: `make accept` second run: all rows pass except T15 (not run yet)
+
+Randal's terminal: pytest 276 passed, 0 skipped. T3 0.64%, T4 98.43%, T5 99.75% (from v7, shipped
+config), **T7 p95 43.3 ms** (p50 24.0, max 73.3; daemon round trip; bar 100), T11 0 violations,
+T16, T17 and T18 pass (no inet sockets, socket 0600 in a 0700 dir, removed on shutdown). `check`
+failed only on T15.
+
+**T11 was weaker than it looked, now fixed.** 7,735 of the 10,000 replies were errors. A replay
+over a socketpair showed every one was `error:unicodedecodeerror` from an input holding a lone
+surrogate: the fuzz put the surrogate range in its per-character pool (and a literal `\ud800` in
+its attack list), so about three in four inputs never reached normalize or the classifier. They
+failed closed, so the bar held, but they tested only the error path. Now about 5% of inputs get
+one surrogate on purpose, and T11 also counts an error or limit reply for an input that is
+valid text under 1 MB as a violation (`unexpected_errors`). That is stricter than SPEC's bar
+(schema and no echo), not looser. On a 400-input replay with the real classifier: 27 expected
+errors, 0 unexpected, 0 schema failures, 0 echoes; 373 of 400 reach normalize or classify. T11
+in `reports/latest.json` is the old run until `make accept` runs again.
+
+Judgment item: **text with a lone surrogate is blocked unscanned.** The client sends it as
+UTF-8 with surrogates passed through, the daemon cannot decode it, and the reply is SUSPICIOUS
+with `error:unicodedecodeerror`. Such text is malformed (broken UTF-16, e.g. a JSON `\ud800`
+escape in a tool result), so failing closed is in line with SPEC, but a benign page with one
+stray surrogate is blocked whole. Replacing lone surrogates with U+FFFD before scanning would let
+it be scanned instead. Not changed; your call.

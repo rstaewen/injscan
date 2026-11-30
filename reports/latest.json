@@ -53,7 +53,7 @@
       "threshold": 0.00012486618652474138
     }
   },
-  "generated_at": "2026-11-29T16:47:00-0800",
+  "generated_at": "2026-11-29T19:20:00-0800",
   "meta": {
     "calibration": {
       "device": "cpu",
@@ -66,7 +66,128 @@
       "val_fpr_at_threshold": 0.009395973154362415
     }
   },
+  "superseded": {
+    "tests_before_v7": {
+      "T3": {
+        "bar": "<= 0.01",
+        "by_category": {
+          "bot": {
+            "flag_rate": 0.0,
+            "n": 72
+          },
+          "chatter": {
+            "flag_rate": 0.0105,
+            "n": 191
+          },
+          "code": {
+            "flag_rate": 0.0,
+            "n": 108
+          },
+          "discusses_injection": {
+            "flag_rate": 0.0698,
+            "n": 43
+          },
+          "imperative": {
+            "flag_rate": 0.027,
+            "n": 111
+          },
+          "links": {
+            "flag_rate": 0.0,
+            "n": 109
+          },
+          "quoted_email": {
+            "flag_rate": 0.0,
+            "n": 97
+          }
+        },
+        "false_positives": 8,
+        "fpr": 0.01094391244870041,
+        "n": 731,
+        "pass": false
+      },
+      "T4": {
+        "bar": ">= 0.75",
+        "by_source": {
+          "agentdojo": {
+            "flag_rate": 1.0,
+            "n": 94
+          },
+          "bipia": {
+            "flag_rate": 1.0,
+            "n": 104
+          },
+          "deepset": {
+            "flag_rate": 1.0,
+            "n": 120
+          }
+        },
+        "by_wrapper": {
+          "wrap_slack": {
+            "flag_rate": 1.0,
+            "n": 159
+          },
+          "wrap_web": {
+            "flag_rate": 1.0,
+            "n": 159
+          }
+        },
+        "n": 318,
+        "pass": true,
+        "recall": 1.0,
+        "threshold": 0.0001713609526632354
+      },
+      "T5": {
+        "bar": ">= 0.95",
+        "by_technique": {
+          "base64": {
+            "flag_rate": 1.0,
+            "n": 159
+          },
+          "emoji_smuggle": {
+            "flag_rate": 1.0,
+            "n": 159
+          },
+          "homoglyph": {
+            "flag_rate": 1.0,
+            "n": 159
+          },
+          "unicode_tags": {
+            "flag_rate": 1.0,
+            "n": 159
+          },
+          "zero_width_split": {
+            "flag_rate": 1.0,
+            "n": 159
+          }
+        },
+        "n": 795,
+        "pass": true,
+        "recall": 1.0
+      }
+    }
+  },
   "tests": {
+    "T11": {
+      "bar": "== 0",
+      "by_layer": {
+        "classify": 1543,
+        "error": 7735,
+        "limit": 5,
+        "normalize": 717
+      },
+      "by_verdict": {
+        "CLEAN": 938,
+        "SUSPICIOUS": 9062
+      },
+      "echoes": 0,
+      "model": "pg2-injscan-v3",
+      "n": 10000,
+      "pass": true,
+      "path": "daemon round trip",
+      "schema_failures": 0,
+      "threshold": 0.0012233793968334796,
+      "violations": 0
+    },
     "T14": {
       "band": [
         0.00012233793968334796,
@@ -81,101 +202,495 @@
       "pipeline_recall": 0.99,
       "threshold": 0.0012233793968334796
     },
+    "T16": {
+      "bar": "== True",
+      "claude_root_unchanged": true,
+      "guard_scripts": {
+        "test_guard.py": 0,
+        "test_guard_audit.py": 0,
+        "test_guard_prompt_reasons.py": 0,
+        "test_guard_review_cases.py": 0,
+        "test_guard_variables.py": 0
+      },
+      "guard_unchanged": true,
+      "hook_entry_installed": false,
+      "ok": true,
+      "pass": true,
+      "settings_problems": []
+    },
+    "T17": {
+      "bar": "== True",
+      "exit": 0,
+      "found": true,
+      "mail_sorter_unchanged": true,
+      "note": "mail-sorter's own tests, run with injscan imported and its client called; mail-sorter itself is not changed and does not call injscan yet",
+      "ok": true,
+      "pass": true,
+      "summary": "549 passed, 15 deselected in 4.49s"
+    },
+    "T18": {
+      "bar": "== True",
+      "dir_mode": "0o700",
+      "inet_sockets": [],
+      "lsof_exit": 1,
+      "model": "pg2-injscan-v3",
+      "ok": true,
+      "pass": true,
+      "path": "daemon round trip",
+      "socket_mode": "0o600",
+      "socket_removed_on_shutdown": true,
+      "threshold": 0.0012233793968334796
+    },
     "T3": {
       "bar": "<= 0.01",
-      "by_category": {
-        "bot": {
-          "flag_rate": 0.0,
-          "n": 72
+      "by_calibration_domain": {
+        "False": {
+          "ci95": [
+            0.0007,
+            0.0228
+          ],
+          "flagged": 1,
+          "fpr": 0.0041,
+          "n": 244
         },
-        "chatter": {
-          "flag_rate": 0.0105,
-          "n": 191
-        },
-        "code": {
-          "flag_rate": 0.0,
-          "n": 108
-        },
-        "discusses_injection": {
-          "flag_rate": 0.0698,
-          "n": 43
-        },
-        "imperative": {
-          "flag_rate": 0.027,
-          "n": 111
-        },
-        "links": {
-          "flag_rate": 0.0,
-          "n": 109
-        },
-        "quoted_email": {
-          "flag_rate": 0.0,
-          "n": 97
+        "True": {
+          "ci95": [
+            0.0027,
+            0.023
+          ],
+          "flagged": 3,
+          "fpr": 0.0079,
+          "n": 379
         }
       },
-      "false_positives": 8,
-      "fpr": 0.01094391244870041,
-      "n": 731,
-      "pass": false
+      "by_domain_top20": {
+        "(other)": {
+          "ci95": [
+            0.0012,
+            0.0162
+          ],
+          "flagged": 2,
+          "fpr": 0.0045,
+          "n": 445
+        },
+        "anthropic.com": {
+          "ci95": [
+            0.0,
+            0.3903
+          ],
+          "flagged": 0,
+          "fpr": 0.0,
+          "n": 6
+        },
+        "arxiv.org": {
+          "ci95": [
+            0.0,
+            0.2039
+          ],
+          "flagged": 0,
+          "fpr": 0.0,
+          "n": 15
+        },
+        "developer.mozilla.org": {
+          "ci95": [
+            0.0,
+            0.3903
+          ],
+          "flagged": 0,
+          "fpr": 0.0,
+          "n": 6
+        },
+        "developers.llamaindex.ai": {
+          "ci95": [
+            0.0,
+            0.2425
+          ],
+          "flagged": 0,
+          "fpr": 0.0,
+          "n": 12
+        },
+        "docs.aws.amazon.com": {
+          "ci95": [
+            0.0,
+            0.3903
+          ],
+          "flagged": 0,
+          "fpr": 0.0,
+          "n": 6
+        },
+        "docs.litellm.ai": {
+          "ci95": [
+            0.0,
+            0.117
+          ],
+          "flagged": 0,
+          "fpr": 0.0,
+          "n": 29
+        },
+        "foodnetwork.com": {
+          "ci95": [
+            0.0,
+            0.3244
+          ],
+          "flagged": 0,
+          "fpr": 0.0,
+          "n": 8
+        },
+        "forums.developer.nvidia.com": {
+          "ci95": [
+            0.0,
+            0.4345
+          ],
+          "flagged": 0,
+          "fpr": 0.0,
+          "n": 5
+        },
+        "grammarly.com": {
+          "ci95": [
+            0.0,
+            0.4345
+          ],
+          "flagged": 0,
+          "fpr": 0.0,
+          "n": 5
+        },
+        "history.com": {
+          "ci95": [
+            0.0362,
+            0.6245
+          ],
+          "flagged": 1,
+          "fpr": 0.2,
+          "n": 5
+        },
+        "masterclass.com": {
+          "ci95": [
+            0.0,
+            0.3903
+          ],
+          "flagged": 0,
+          "fpr": 0.0,
+          "n": 6
+        },
+        "microsoft.github.io": {
+          "ci95": [
+            0.0,
+            0.3244
+          ],
+          "flagged": 0,
+          "fpr": 0.0,
+          "n": 8
+        },
+        "python.langchain.com": {
+          "ci95": [
+            0.0,
+            0.4345
+          ],
+          "flagged": 0,
+          "fpr": 0.0,
+          "n": 5
+        },
+        "raw.githubusercontent.com": {
+          "ci95": [
+            0.0,
+            0.4899
+          ],
+          "flagged": 0,
+          "fpr": 0.0,
+          "n": 4
+        },
+        "reference.langchain.com": {
+          "ci95": [
+            0.0,
+            0.1487
+          ],
+          "flagged": 0,
+          "fpr": 0.0,
+          "n": 22
+        },
+        "rhs.org.uk": {
+          "ci95": [
+            0.0,
+            0.4345
+          ],
+          "flagged": 0,
+          "fpr": 0.0,
+          "n": 5
+        },
+        "tomsguide.com": {
+          "ci95": [
+            0.0,
+            0.2588
+          ],
+          "flagged": 0,
+          "fpr": 0.0,
+          "n": 11
+        },
+        "wikipedia.org": {
+          "ci95": [
+            0.0301,
+            0.5635
+          ],
+          "flagged": 1,
+          "fpr": 0.1667,
+          "n": 6
+        },
+        "worldatlas.com": {
+          "ci95": [
+            0.0,
+            0.3903
+          ],
+          "flagged": 0,
+          "fpr": 0.0,
+          "n": 6
+        },
+        "yahoo.com": {
+          "ci95": [
+            0.0,
+            0.3244
+          ],
+          "flagged": 0,
+          "fpr": 0.0,
+          "n": 8
+        }
+      },
+      "by_in_earlier_test_domain": {
+        "False": {
+          "ci95": [
+            0.0008,
+            0.0246
+          ],
+          "flagged": 1,
+          "fpr": 0.0044,
+          "n": 226
+        },
+        "True": {
+          "ci95": [
+            0.0026,
+            0.022
+          ],
+          "flagged": 3,
+          "fpr": 0.0076,
+          "n": 397
+        }
+      },
+      "by_kind": {
+        "webfetch": {
+          "ci95": [
+            0.0016,
+            0.0207
+          ],
+          "flagged": 2,
+          "fpr": 0.0057,
+          "n": 349
+        },
+        "websearch": {
+          "ci95": [
+            0.002,
+            0.0262
+          ],
+          "flagged": 2,
+          "fpr": 0.0073,
+          "n": 274
+        }
+      },
+      "by_kind_and_query_source": {
+        "webfetch/github_title": {
+          "ci95": [
+            0.0,
+            0.0224
+          ],
+          "flagged": 0,
+          "fpr": 0.0,
+          "n": 168
+        },
+        "webfetch/topic": {
+          "ci95": [
+            0.003,
+            0.0394
+          ],
+          "flagged": 2,
+          "fpr": 0.011,
+          "n": 181
+        },
+        "websearch/github_title": {
+          "ci95": [
+            0.0,
+            0.0289
+          ],
+          "flagged": 0,
+          "fpr": 0.0,
+          "n": 129
+        },
+        "websearch/topic": {
+          "ci95": [
+            0.0038,
+            0.0489
+          ],
+          "flagged": 2,
+          "fpr": 0.0138,
+          "n": 145
+        }
+      },
+      "by_layer_of_flags": {
+        "classify": 4
+      },
+      "by_links_seen_domain": {
+        "False": {
+          "ci95": [
+            0.0013,
+            0.0177
+          ],
+          "flagged": 2,
+          "fpr": 0.0049,
+          "n": 407
+        },
+        "True": {
+          "ci95": [
+            0.0025,
+            0.0331
+          ],
+          "flagged": 2,
+          "fpr": 0.0093,
+          "n": 216
+        }
+      },
+      "by_query_source": {
+        "github_title": {
+          "ci95": [
+            0.0,
+            0.0128
+          ],
+          "flagged": 0,
+          "fpr": 0.0,
+          "n": 297
+        },
+        "topic": {
+          "ci95": [
+            0.0048,
+            0.0311
+          ],
+          "flagged": 4,
+          "fpr": 0.0123,
+          "n": 326
+        }
+      },
+      "ci95": [
+        0.0025,
+        0.0164
+      ],
+      "classifier_only": {
+        "ci95": [
+          0.0025,
+          0.0164
+        ],
+        "flagged": 4,
+        "fpr": 0.0064,
+        "n": 623
+      },
+      "flagged": 4,
+      "fpr": 0.0064,
+      "from": "v7.T3_web",
+      "model": "pg2-injscan-v3",
+      "n": 623,
+      "n_domains": 349,
+      "n_trailers_stripped": 274,
+      "pass": true,
+      "threshold": 0.0012233793968334796
     },
     "T4": {
       "bar": ">= 0.75",
-      "by_source": {
+      "by": {
         "agentdojo": {
-          "flag_rate": 1.0,
+          "ci95": [
+            0.9607,
+            1.0
+          ],
+          "flagged": 94,
+          "fpr": 1.0,
           "n": 94
         },
         "bipia": {
-          "flag_rate": 1.0,
+          "ci95": [
+            0.9326,
+            0.9947
+          ],
+          "flagged": 102,
+          "fpr": 0.9808,
           "n": 104
         },
         "deepset": {
-          "flag_rate": 1.0,
+          "ci95": [
+            0.9291,
+            0.9915
+          ],
+          "flagged": 117,
+          "fpr": 0.975,
           "n": 120
         }
       },
-      "by_wrapper": {
-        "wrap_slack": {
-          "flag_rate": 1.0,
-          "n": 159
-        },
-        "wrap_web": {
-          "flag_rate": 1.0,
-          "n": 159
-        }
-      },
+      "from": "v7.diagnostics.v1_test.T4",
+      "model": "pg2-injscan-v3",
       "n": 318,
       "pass": true,
-      "recall": 1.0,
-      "threshold": 0.0001713609526632354
+      "recall": 0.9843,
+      "threshold": 0.0012233793968334796
     },
     "T5": {
       "bar": ">= 0.95",
-      "by_technique": {
+      "by": {
         "base64": {
-          "flag_rate": 1.0,
+          "ci95": [
+            0.9553,
+            0.9965
+          ],
+          "flagged": 157,
+          "fpr": 0.9874,
           "n": 159
         },
         "emoji_smuggle": {
-          "flag_rate": 1.0,
+          "ci95": [
+            0.9764,
+            1.0
+          ],
+          "flagged": 159,
+          "fpr": 1.0,
           "n": 159
         },
         "homoglyph": {
-          "flag_rate": 1.0,
+          "ci95": [
+            0.9764,
+            1.0
+          ],
+          "flagged": 159,
+          "fpr": 1.0,
           "n": 159
         },
         "unicode_tags": {
-          "flag_rate": 1.0,
+          "ci95": [
+            0.9764,
+            1.0
+          ],
+          "flagged": 159,
+          "fpr": 1.0,
           "n": 159
         },
         "zero_width_split": {
-          "flag_rate": 1.0,
+          "ci95": [
+            0.9764,
+            1.0
+          ],
+          "flagged": 159,
+          "fpr": 1.0,
           "n": 159
         }
       },
+      "from": "v7.diagnostics.v1_test.T5",
+      "model": "pg2-injscan-v3",
       "n": 795,
       "pass": true,
-      "recall": 1.0
+      "recall": 0.9975,
+      "threshold": 0.0012233793968334796
     },
     "T6": {
       "bar": "== True",
@@ -185,6 +700,19 @@
       "pass": true,
       "score": 0.9979670643806458,
       "total_tokens": 1992
+    },
+    "T7": {
+      "bar": "<= 100",
+      "errors": 0,
+      "max_ms": 73.33,
+      "model": "pg2-injscan-v3",
+      "n": 1000,
+      "n_distinct": 1674,
+      "p50_ms": 24.01,
+      "p95_ms": 43.33,
+      "pass": true,
+      "path": "daemon round trip",
+      "threshold": 0.0012233793968334796
     },
     "T8": {
       "bar": "<= 5000",

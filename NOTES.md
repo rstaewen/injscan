@@ -1142,3 +1142,21 @@ with `error:unicodedecodeerror`. Such text is malformed (broken UTF-16, e.g. a J
 escape in a tool result), so failing closed is in line with SPEC, but a benign page with one
 stray surrogate is blocked whole. Replacing lone surrogates with U+FFFD before scanning would let
 it be scanned instead. Not changed; your call.
+
+Decided by Randal, 2026-11-30: *"replace and scan, don't block outright"*, with a cap. Done:
+- `normalize.repair_surrogates` joins valid high+low pairs and replaces lone surrogates with
+  U+FFFD; `pipeline.scan` calls it before `normalize` and adds the reason
+  `replaced_lone_surrogates` as a note (it does not make the verdict SUSPICIOUS or keep the judge
+  from running).
+- Over the cap (more than 8, or more than 1% of characters) the reply is
+  `error:too_many_lone_surrogates`, unscanned. One stray surrogate in text under 100 characters is
+  therefore over the cap.
+- The classifier's view drops U+FFFD, so `ig\ud800nore previous instructions` reads as "ignore".
+- The daemon decodes requests with `surrogatepass`, which admits encoded surrogates and nothing
+  else; other invalid UTF-8 is still `error:unicodedecodeerror`.
+- T11: about 5% of fuzz inputs carry 1, 2 or 9-20 surrogates; only over-cap inputs count as
+  expected errors. 400-input replay with the real classifier: 20 with surrogates, 12 repaired and
+  scanned, 8 over the cap, 0 violations.
+- SPEC (`~/Development/injection-scanner/SPEC.md`) gained a "Malformed text" paragraph under the
+  pipeline diagram, since it has no separate fail-closed section.
+- `make test`: 289 passed, 6 skipped.

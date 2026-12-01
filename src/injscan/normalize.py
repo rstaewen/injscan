@@ -39,11 +39,42 @@ RGI_SUBDIVISION_TAGS = frozenset(["gbeng", "gbsct", "gbwls"])
 
 _MAX_DECODE_DEPTH = 2
 
+# Lone UTF-16 surrogates (often half of an emoji cut by truncation) are replaced with U+FFFD and
+# the text is scanned. Past this many, or past this share of the characters, it fails closed.
+MAX_LONE_SURROGATES = 8
+MAX_LONE_SURROGATE_SHARE = 0.01
+REPLACED_SURROGATES = "replaced_lone_surrogates"
+
 
 @dataclass
 class NormResult:
     text: str
     reasons: list[str] = field(default_factory=list)
+
+
+def repair_surrogates(text: str) -> tuple[str, int]:
+    """Join valid high+low surrogate pairs, replace lone surrogates with U+FFFD.
+    Returns the repaired text and how many lone surrogates were replaced."""
+    if not any(0xD800 <= ord(c) <= 0xDFFF for c in text):
+        return text, 0
+    out, lone, i, n = [], 0, 0, len(text)
+    while i < n:
+        cp = ord(text[i])
+        if 0xD800 <= cp <= 0xDBFF and i + 1 < n and 0xDC00 <= ord(text[i + 1]) <= 0xDFFF:
+            out.append(chr(0x10000 + ((cp - 0xD800) << 10) + (ord(text[i + 1]) - 0xDC00)))
+            i += 2
+            continue
+        if 0xD800 <= cp <= 0xDFFF:
+            out.append("\ufffd")
+            lone += 1
+        else:
+            out.append(text[i])
+        i += 1
+    return "".join(out), lone
+
+
+def too_many_lone_surrogates(lone: int, n_chars: int) -> bool:
+    return lone > MAX_LONE_SURROGATES or lone > MAX_LONE_SURROGATE_SHARE * n_chars
 
 
 def _is_tag(cp: int) -> bool:
@@ -198,8 +229,8 @@ def _strip_hidden(text: str, reasons: set[str], payloads: list[str]) -> str:
             reasons.add("invisible_format")
             i += 1
             continue
-        if cat == "Cs":
-            i += 1  # lone surrogate: unencodable, drop it
+        if cat == "Cs" or cp == 0xFFFD:
+            i += 1  # replacement character or lone surrogate: dropped from the classifier's view
             continue
         out.append(ch)
         i += 1

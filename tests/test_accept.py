@@ -180,3 +180,23 @@ def test_an_error_reply_for_ordinary_text_is_a_violation():
     out = accept.t11_summary(rows)
     assert out["unexpected_errors"] == 1 and out["n_expected_errors"] == 1 and out["violations"] == 1
     assert out["error_reasons"] == {"error:unicodedecodeerror": 2}
+
+
+def test_only_inputs_over_the_lone_surrogate_cap_are_expected_errors():
+    long = "a" * 200
+    rows = [(long + "\ud800 zq1", "zq1", contract.error("error:too_many_lone_surrogates")),
+            ("x \ud800" * 9 + " zq2", "zq2", contract.error("error:too_many_lone_surrogates"))]
+    out = accept.t11_summary(rows)
+    assert out["unexpected_errors"] == 1 and out["n_expected_errors"] == 1
+
+
+def test_the_fuzz_has_surrogate_inputs_both_under_and_over_the_cap():
+    from injscan.normalize import repair_surrogates, too_many_lone_surrogates
+
+    over = under = 0
+    for t, _ in accept.fuzz_inputs(2000):
+        lone = repair_surrogates(t)[1]
+        if lone:
+            over += too_many_lone_surrogates(lone, len(t))
+            under += not too_many_lone_surrogates(lone, len(t))
+    assert over > 5 and under > 5, (over, under)

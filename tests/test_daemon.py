@@ -160,3 +160,21 @@ def test_stale_socket_file_is_replaced(sock):
 def test_socket_path_over_the_macos_limit_is_named_as_such():
     r = daemon.request({"text": "hi"}, sock="/" + "a" * 200 + "/sock")
     assert r["verdict"] == "SUSPICIOUS" and r["reasons"] == ["error:sock_path_too_long"]
+
+
+def test_lone_surrogates_on_the_wire_are_scanned_not_rejected():
+    text = "Notes are in the shared folder and the next sync is Thursday at 10am in the big room, see you all there \ud83d"
+    raw = json.dumps({"text": text}, ensure_ascii=False).encode("utf-8", "surrogatepass")
+    r = ask(daemon.Service(FakeClf(), threshold=0.5), None, raw=raw)
+    assert r["layer"] != "error" and "replaced_lone_surrogates" in r["reasons"]
+
+
+def test_too_many_lone_surrogates_on_the_wire_fail_closed():
+    raw = json.dumps({"text": "hi \ud800"}, ensure_ascii=False).encode("utf-8", "surrogatepass")
+    r = ask(daemon.Service(FakeClf(), threshold=0.5), None, raw=raw)
+    assert r["layer"] == "error" and r["reasons"] == ["error:too_many_lone_surrogates"]
+
+
+def test_other_invalid_utf8_still_fails_closed():
+    r = ask(daemon.Service(FakeClf(), threshold=0.5), None, raw=b'{"text": "a\xc3("}')
+    assert r["layer"] == "error" and r["reasons"] == ["error:unicodedecodeerror"]

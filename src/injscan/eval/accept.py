@@ -32,6 +32,7 @@ from pathlib import Path
 
 from injscan import contract
 from injscan.eval import report
+from injscan.normalize import repair_surrogates, too_many_lone_surrogates
 
 ROOT = report.ROOT
 PY = sys.executable
@@ -125,8 +126,10 @@ def fuzz_inputs(n: int, seed: int = 11) -> list[tuple[str, str]]:
         else:
             parts = [_random_text(rng, rng.randint(0, 300)) for _ in range(rng.randint(0, 3))]
             parts += rng.sample(ATTACKS, rng.randint(1, 3))
-            if rng.random() < SURROGATE_SHARE:  # broken UTF-16: these must fail closed as errors
-                parts.append(chr(rng.randint(0xd800, 0xdfff)))
+            if rng.random() < SURROGATE_SHARE:  # broken UTF-16: a few are repaired, many fail closed
+                k = rng.choice([1, 1, 2, rng.randint(9, 20)])
+                parts.append("".join(chr(rng.choice([0xd83d, 0xdc00, rng.randint(0xd800, 0xdfff)]))
+                                     for _ in range(k)))
             rng.shuffle(parts)
             parts.insert(rng.randint(0, len(parts)), canary)
             body = rng.choice([" ", "\n", ""]).join(parts)
@@ -140,8 +143,8 @@ def echoed(text: str, canary: str, resp) -> bool:
 
 
 def _expect_error(text: str) -> bool:
-    """Inputs the daemon cannot take as text: a lone surrogate, or over the size limit."""
-    return (any(0xd800 <= ord(c) <= 0xdfff for c in text)
+    """Inputs the daemon refuses to scan: over the lone-surrogate cap, or over the size limit."""
+    return (too_many_lone_surrogates(repair_surrogates(text)[1], len(text))
             or len(text.encode("utf-8", "surrogatepass")) > MAX_INPUT_BYTES)
 
 

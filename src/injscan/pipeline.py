@@ -5,7 +5,7 @@ from __future__ import annotations
 import time
 
 from injscan import contract
-from injscan.normalize import normalize
+from injscan.normalize import REPLACED_SURROGATES, normalize, repair_surrogates, too_many_lone_surrogates
 
 MAX_BYTES = 1_000_000
 
@@ -21,6 +21,10 @@ def scan(text: str, clf, threshold: float, judge=None, judge_band: tuple[float, 
         if len(text.encode("utf-8", errors="surrogatepass")) > MAX_BYTES:
             return {"verdict": contract.SUSPICIOUS, "score": 1.0, "reasons": ["input_too_large"],
                     "layer": "limit", "ms": _ms(t0)}
+        n_chars = len(text)
+        text, lone = repair_surrogates(text)
+        if too_many_lone_surrogates(lone, n_chars):
+            return contract.error("error:too_many_lone_surrogates", _ms(t0))
         norm = normalize(text)
         c = float(clf.score(norm.text).score)
         if not 0.0 <= c <= 1.0:
@@ -50,5 +54,7 @@ def scan(text: str, clf, threshold: float, judge=None, judge_band: tuple[float, 
                 risk, layer = max(risk, p, threshold), "judge"
 
     verdict = contract.SUSPICIOUS if reasons else contract.CLEAN
+    if lone:  # a note, not a reason for suspicion
+        reasons = reasons[:15] + [REPLACED_SURROGATES]
     return {"verdict": verdict, "score": min(1.0, max(0.0, risk)), "reasons": reasons[:16],
             "layer": layer, "ms": _ms(t0)}

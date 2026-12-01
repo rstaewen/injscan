@@ -100,7 +100,9 @@ class Service:
                 resp = {"verdict": contract.SUSPICIOUS, "score": 1.0, "reasons": ["input_too_large"],
                         "layer": "limit", "ms": int((time.perf_counter() - t0) * 1000)}
             else:
-                resp = self.handle_request_obj(json.loads(line.decode("utf-8")), t0)
+                # surrogatepass admits encoded surrogates (the client sends lone ones that way) and
+                # nothing else; the pipeline repairs or rejects them.
+                resp = self.handle_request_obj(json.loads(line.decode("utf-8", "surrogatepass")), t0)
         except Exception as e:  # noqa: BLE001 - fail closed
             resp = contract.error(f"error:{type(e).__name__.lower()[:40]}",
                                   int((time.perf_counter() - t0) * 1000))

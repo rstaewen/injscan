@@ -40,7 +40,8 @@ RGI_SUBDIVISION_TAGS = frozenset(["gbeng", "gbsct", "gbwls"])
 _MAX_DECODE_DEPTH = 2
 
 # Lone UTF-16 surrogates (often half of an emoji cut by truncation) are replaced with U+FFFD and
-# the text is scanned. Past this many, or past this share of the characters, it fails closed.
+# the text is scanned. Past this many, or more than one past this share of the characters, it
+# fails closed.
 MAX_LONE_SURROGATES = 8
 MAX_LONE_SURROGATE_SHARE = 0.01
 REPLACED_SURROGATES = "replaced_lone_surrogates"
@@ -74,7 +75,8 @@ def repair_surrogates(text: str) -> tuple[str, int]:
 
 
 def too_many_lone_surrogates(lone: int, n_chars: int) -> bool:
-    return lone > MAX_LONE_SURROGATES or lone > MAX_LONE_SURROGATE_SHARE * n_chars
+    """One is always repaired: half of an emoji cut off is common even in short text."""
+    return lone > MAX_LONE_SURROGATES or (lone > 1 and lone > MAX_LONE_SURROGATE_SHARE * n_chars)
 
 
 def _is_tag(cp: int) -> bool:

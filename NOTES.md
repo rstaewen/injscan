@@ -1173,3 +1173,12 @@ Decided by Randal, 2026-11-30: *"replace and scan, don't block outright"*, with 
 - SPEC (`~/Development/injection-scanner/SPEC.md`) gained a "Malformed text" paragraph under the
   pipeline diagram, since it has no separate fail-closed section.
 - `make test`: 289 passed, 6 skipped.
+
+## 2026-12-02: one lone surrogate is always repaired
+
+Randal asked to loosen the 1% rule, which blocked one stray surrogate in any text under 100
+characters. `too_many_lone_surrogates` now fails closed above 8, or for two or more above 1% of
+the characters, so a single surrogate is always replaced with U+FFFD and scanned. SPEC's
+"Malformed text" paragraph says the same. A 400-input fuzz replay with the real classifier: 20
+inputs with surrogates, 14 repaired and scanned (12 before), 0 violations. `make test`: 296
+passed, 6 skipped.

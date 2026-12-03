@@ -53,7 +53,7 @@
       "threshold": 0.00012486618652474138
     }
   },
-  "generated_at": "2026-11-29T19:36:36-0800",
+  "generated_at": "2026-12-02T14:47:51-0800",
   "meta": {
     "calibration": {
       "device": "cpu",
@@ -170,22 +170,22 @@
     "T11": {
       "bar": "== 0",
       "by_layer": {
-        "classify": 1599,
-        "error": 484,
+        "classify": 1627,
+        "error": 215,
         "limit": 5,
-        "normalize": 7912
+        "normalize": 8153
       },
       "by_verdict": {
-        "CLEAN": 968,
-        "SUSPICIOUS": 9032
+        "CLEAN": 967,
+        "SUSPICIOUS": 9033
       },
       "echoes": 0,
       "error_reasons": {
-        "error:unicodedecodeerror": 484
+        "error:too_many_lone_surrogates": 215
       },
       "model": "pg2-injscan-v3",
       "n": 10000,
-      "n_expected_errors": 489,
+      "n_expected_errors": 220,
       "pass": true,
       "path": "daemon round trip",
       "schema_failures": 0,
@@ -235,6 +235,7 @@
       "guard_scripts": {
         "test_guard.py": 0,
         "test_guard_audit.py": 0,
+        "test_guard_habits.py": 0,
         "test_guard_prompt_reasons.py": 0,
         "test_guard_review_cases.py": 0,
         "test_guard_variables.py": 0
@@ -253,7 +254,7 @@
       "note": "mail-sorter's own tests, run with injscan imported and its client called; mail-sorter itself is not changed and does not call injscan yet",
       "ok": true,
       "pass": true,
-      "summary": "549 passed, 15 deselected in 4.55s"
+      "summary": "549 passed, 15 deselected in 4.58s"
     },
     "T18": {
       "bar": "== True",
@@ -731,12 +732,12 @@
     "T7": {
       "bar": "<= 100",
       "errors": 0,
-      "max_ms": 73.56,
+      "max_ms": 73.19,
       "model": "pg2-injscan-v3",
       "n": 1000,
       "n_distinct": 1674,
-      "p50_ms": 24.26,
-      "p95_ms": 43.17,
+      "p50_ms": 24.03,
+      "p95_ms": 42.8,
       "pass": true,
       "path": "daemon round trip",
       "threshold": 0.0012233793968334796

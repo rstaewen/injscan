@@ -1,5 +1,11 @@
 # injscan build notes
 
+**Latest status, 2026-12-02: `make accept` exits 0 in Randal's terminal. The build is done.**
+pytest 295 passed with nothing skipped; T3 0.64%, T4 98.43%, T5 99.75%, T7 p95 42.8 ms, T11 0
+violations over 10,000 inputs (215 over-cap surrogate errors and 5 size-limit replies, all expected),
+T15-T18 pass. Not applied yet, Randal's call: the hook settings entry and the MCP registration
+(see "make accept" near the end), and the open judgment items listed there.
+
 **Latest status, 2026-11-29, 17:00: every component is built and `make accept` is wired. The
 judge passed T8 (p95 1.50 s) and T14 (pipeline 99%) in Randal's terminal. `make accept` and
 `make t15` have not been run yet; both need Randal's terminal (see "make accept" at the end).**

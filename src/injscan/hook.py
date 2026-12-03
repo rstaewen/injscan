@@ -8,6 +8,9 @@ Output fields, per the Claude Code hooks reference (code.claude.com/docs/en/hook
   with every text field withheld.
 - "systemMessage": a warning shown to the user.
 A clean result prints nothing and exits 0, leaving the output untouched. Any error blocks.
+
+INJSCAN_DISABLE=1 turns scanning off: the output passes through untouched, and each call shows the
+user a systemMessage saying it was not scanned, so the switch is not left on unnoticed.
 """
 
 from __future__ import annotations
@@ -143,8 +146,19 @@ def settings_entry(python: str) -> dict:
         {"type": "command", "command": f"{python} -m injscan.hook", "timeout": 30}]}]}
 
 
+def disabled_notice(raw: str) -> dict:
+    try:
+        tool = json.loads(raw).get("tool_name") or "a tool"
+    except Exception:  # noqa: BLE001 - the notice must not fail
+        tool = "a tool"
+    return {"systemMessage": f"injscan is off (INJSCAN_DISABLE=1): output of {tool} was not scanned."}
+
+
 def main() -> int:
     raw = sys.stdin.read()
+    if os.environ.get("INJSCAN_DISABLE") == "1":
+        sys.stdout.write(json.dumps(disabled_notice(raw)))
+        return 0
     scan = in_process_scan if os.environ.get("INJSCAN_HOOK_INPROCESS") == "1" else daemon_scan
     out = handle(raw, scan)
     if out is not None:

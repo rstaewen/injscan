@@ -94,6 +94,13 @@ What it shows:
 
 ## Hook settings diff (for you to apply to `~/.claude/settings.json`)
 
+2026-12-02: `~/.claude/settings.json` is built by `~/.claude/install.py` from
+`~/.claude/platform/settings.base.json` and `settings.darwin.json`, so a hand edit to it would be
+overwritten. The entry goes in `platform/settings.darwin.json` as a new top-level `"hooks"` key
+(dicts merge with the base file's hooks), with `${HOME}` in place of the home path, and then
+`python3 ~/.claude/install.py` rebuilds settings.json. Those source files are policy, changed by
+pull request, so Randal applies it; Claude's guard hook refuses writes there.
+
 This adds a new PostToolUse entry. guard.py and the other hooks are unchanged.
 
 ```diff

@@ -3,6 +3,7 @@ name = "injscan"
 version = "0.1.0"
 description = "Local prompt-injection tripwire: Unicode sanitizer, Prompt Guard 2 classifier, optional tool-less judge."
 requires-python = ">=3.12"
+license = "MIT"
 dependencies = []
 
 [project.scripts]

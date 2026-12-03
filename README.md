@@ -170,7 +170,7 @@ makes live model calls.
 
 ## Data and licenses
 
-The injection examples in `corpus/` come from [deepset/prompt-injections](https://huggingface.co/datasets/deepset/prompt-injections),
+The code is under the MIT License (see `LICENSE`). The injection examples in `corpus/` come from [deepset/prompt-injections](https://huggingface.co/datasets/deepset/prompt-injections),
 [BIPIA](https://github.com/microsoft/BIPIA) and [AgentDojo](https://github.com/ethz-spylab/agentdojo),
 each under its own license. The benign examples are synthetic. Prompt Guard 2 and any model
 fine-tuned from it fall under the Llama 4 Community License.

@@ -6,14 +6,12 @@ off: the hook starts `injscan daemon` without `--judge`.
 
 ## Worth doing before relying on it unattended
 
-- **Off switch.** The hook fails closed. If the daemon cannot start (venv rebuilt, model folder
-  moved, `threshold.json` missing), every WebFetch, WebSearch and Slack or mail MCP read is
-  withheld. To turn it off, remove the `"hooks"` block from `~/.claude/platform/settings.darwin.json`
-  in claude-root and run `python3 ~/.claude/install.py`. There is no environment switch for the
-  hook itself; `INJSCAN_NO_AUTOSTART=1` only stops it starting the daemon. A per-session
-  `INJSCAN_DISABLE` switch would be a small addition to `src/injscan/hook.py`.
-- **No remote.** This repo has no git remote, so the model weights' training code, corpus
-  builders and NOTES.md exist only on this disk. `models/` and `data/real` are gitignored.
+- ~~**Off switch.**~~ Done 2026-12-02: `INJSCAN_DISABLE=1` in the environment Claude Code runs
+  hooks with (for example `env` in settings, or the shell that starts `claude`) passes tool output
+  through unscanned and shows a one-line notice on each call. Removing the hook entry from
+  claude-root's `platform/settings.darwin.json` and running `install.py` turns it off for good.
+- ~~**No remote.**~~ Done 2026-12-02: github.com/rstaewen/injscan (public). `models/` and
+  `data/real` stay gitignored.
 
 ## Measured gaps
 

@@ -136,3 +136,38 @@ def test_trailer_is_kept_for_other_tools():
     ev["tool_response"]["result"] = "page text\n\n" + harness.WEBSEARCH_TRAILER
     _, seen = run(ev, CLEAN)
     assert harness.WEBSEARCH_TRAILER in seen[0][0]
+
+
+def run_main(monkeypatch, capsys, event, env):
+    import io
+
+    for k, v in env.items():
+        monkeypatch.setenv(k, v)
+    calls = []
+    monkeypatch.setattr(hook, "daemon_scan", lambda text, source: calls.append(text) or SUS)
+    monkeypatch.setattr("sys.stdin", io.StringIO(json.dumps(event)))
+    assert hook.main() == 0
+    out = capsys.readouterr().out
+    return (json.loads(out) if out else None), calls
+
+
+def test_disable_switch_passes_output_through_unscanned_with_a_notice(monkeypatch, capsys):
+    out, calls = run_main(monkeypatch, capsys, WEBFETCH, {"INJSCAN_DISABLE": "1"})
+    assert calls == []
+    assert set(out) == {"systemMessage"}, "no decision and no replaced output"
+    assert "INJSCAN_DISABLE" in out["systemMessage"] and "WebFetch" in out["systemMessage"]
+
+
+def test_disable_switch_tolerates_a_malformed_event(monkeypatch, capsys):
+    import io
+
+    monkeypatch.setenv("INJSCAN_DISABLE", "1")
+    monkeypatch.setattr("sys.stdin", io.StringIO("{not json"))
+    assert hook.main() == 0
+    assert set(json.loads(capsys.readouterr().out)) == {"systemMessage"}
+
+
+@pytest.mark.parametrize("value", ["", "0", "true", "yes"])
+def test_only_the_value_1_disables_scanning(monkeypatch, capsys, value):
+    out, calls = run_main(monkeypatch, capsys, WEBFETCH, {"INJSCAN_DISABLE": value})
+    assert len(calls) == 1 and out["decision"] == "block"

@@ -37,12 +37,17 @@ def test_text_without_surrogates_is_untouched():
     assert repair_surrogates("plain \U0001F600") == ("plain \U0001F600", 0)
 
 
-def test_the_cap_is_eight_and_one_percent():
-    long = "a" * 1000
-    assert not too_many_lone_surrogates(8, len(long))
+def test_the_cap_is_eight_and_one_percent_and_one_is_always_allowed():
+    assert not too_many_lone_surrogates(8, 1000)
     assert too_many_lone_surrogates(MAX_LONE_SURROGATES + 1, 10_000)
-    assert not too_many_lone_surrogates(1, 100)
-    assert too_many_lone_surrogates(1, 99)
+    assert not too_many_lone_surrogates(1, 1)
+    assert not too_many_lone_surrogates(2, 200)
+    assert too_many_lone_surrogates(2, 199)
+
+
+def test_one_lone_surrogate_in_short_text_is_scanned():
+    r = pipeline.scan("ok \ud83d", FakeClf(0.0), threshold=0.5)
+    assert r["verdict"] == "CLEAN" and r["reasons"] == [REPLACED_SURROGATES]
 
 
 def test_the_classifier_view_drops_the_replacement_character_without_a_reason():
@@ -66,7 +71,7 @@ def test_the_tag_does_not_stop_a_suspicious_verdict():
 
 
 @pytest.mark.parametrize("text", [BENIGN_SPLIT_EMOJI + "\ud800" * MAX_LONE_SURROGATES,  # 9 in all
-                                  "short \ud83d"])  # one is over 1% of 7 characters
+                                  "short \ud83d\ud800"])  # two are over 1% of 8 characters
 def test_too_many_lone_surrogates_fail_closed_unscanned(text):
     clf = FakeClf(0.0)
     r = pipeline.scan(text, clf, threshold=0.5)

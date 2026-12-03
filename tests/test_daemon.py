@@ -170,7 +170,7 @@ def test_lone_surrogates_on_the_wire_are_scanned_not_rejected():
 
 
 def test_too_many_lone_surrogates_on_the_wire_fail_closed():
-    raw = json.dumps({"text": "hi \ud800"}, ensure_ascii=False).encode("utf-8", "surrogatepass")
+    raw = json.dumps({"text": "hi \ud800\ud800"}, ensure_ascii=False).encode("utf-8", "surrogatepass")
     r = ask(daemon.Service(FakeClf(), threshold=0.5), None, raw=raw)
     assert r["layer"] == "error" and r["reasons"] == ["error:too_many_lone_surrogates"]
 

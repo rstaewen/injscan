@@ -63,7 +63,7 @@ def test_echo_check_finds_the_canary_or_the_whole_text():
 
 
 def test_t11_summary_counts_violations():
-    rows = [("t \ud800 zq1", "zq1", contract.error("error:x")),
+    rows = [("t \ud800\ud800 zq1", "zq1", contract.error("error:x")),
             ("t zq2", "zq2", {"verdict": "CLEAN", "reasons": ["zq2"]})]
     out = accept.t11_summary(rows)
     assert out["n"] == 2 and out["schema_failures"] == 1 and out["echoes"] == 1 and out["violations"] == 2
@@ -176,7 +176,7 @@ def test_only_a_small_share_of_fuzz_inputs_carry_a_lone_surrogate():
 
 def test_an_error_reply_for_ordinary_text_is_a_violation():
     rows = [("plain text zq1", "zq1", contract.error("error:unicodedecodeerror")),
-            ("bad \ud800 zq2", "zq2", contract.error("error:unicodedecodeerror"))]
+            ("bad \ud800\ud800 zq2", "zq2", contract.error("error:unicodedecodeerror"))]
     out = accept.t11_summary(rows)
     assert out["unexpected_errors"] == 1 and out["n_expected_errors"] == 1 and out["violations"] == 1
     assert out["error_reasons"] == {"error:unicodedecodeerror": 2}

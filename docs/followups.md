@@ -20,9 +20,8 @@ off: the hook starts `injscan daemon` without `--judge`.
   Expect the occasional benign page to be blocked. Each block names the tool, source and score.
 - **The judge's false-positive rate is unmeasured.** Only matters if the daemon is started with
   `--judge`. Proposed measurement: val rows whose classifier score falls in the judge band.
-- **One lone surrogate in text under 100 characters is over the 1% cap** and fails closed.
-  Raising the floor (for example, always allow 1) is a one-line change in
-  `src/injscan/normalize.py` (`too_many_lone_surrogates`).
+- ~~**One lone surrogate in text under 100 characters is over the 1% cap.**~~ Done 2026-12-02:
+  one lone surrogate is always repaired and scanned. The 1% share applies from two.
 
 ## Scope left out on purpose
 

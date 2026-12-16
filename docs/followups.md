@@ -23,6 +23,21 @@ off: the hook starts `injscan daemon` without `--judge`.
 - ~~**One lone surrogate in text under 100 characters is over the 1% cap.**~~ Done 2026-12-02:
   one lone surrogate is always repaired and scanned. The 1% share applies from two.
 
+- **Pages over about 75,000 characters are blocked unscanned** (`too_long_to_scan`). The longest
+  real WebFetch result in the saved transcripts is 49,375 characters, so none were affected in the
+  replay. Two ways to raise the limit, both unmeasured: run the classifier on the GPU
+  (`INJSCAN_DEVICE=mps`, then recalibrate, because the threshold was set on CPU), or run two model
+  threads. More CPU threads do not help: 4 threads score a window in 118 ms and 16 in 101 ms.
+- **A burst of eight 30,000-character pages took 18.7 s, close to the 20 s cap.** A larger burst
+  of long pages will still time out, and the hook blocks those results.
+- **The judge's timing under the new budgets is unmeasured.** The judge cannot start inside
+  Claude's sandbox (`sandbox-exec` refuses to nest). `scripts/replay_timeouts.py judge` measures it
+  from a normal terminal and writes `reports/replay/judge.json`.
+- **About 4% of full-page WebFetch results may be flagged once they stop timing out.** Of 69
+  replayed results in the newer full-page format, 3 came back SUSPICIOUS (2 `classifier`, 1
+  `control_chars`). Those were real pages that passed, so these are likely false positives. 69 is
+  too few to set a rate on, and the timeouts were hiding this.
+
 ## Scope left out on purpose
 
 - **mail-sorter does not call injscan.** T17 shows its tests pass with injscan imported; wiring

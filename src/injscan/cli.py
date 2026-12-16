@@ -52,7 +52,7 @@ def scan(args) -> dict:
     from injscan import daemon
 
     return daemon.request({"text": text, "source": args.source, "high_risk": args.high_risk},
-                          timeout=args.timeout)
+                          timeout=args.timeout or daemon.CLIENT_TIMEOUT)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -63,7 +63,7 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--source", default="stdin")
     s.add_argument("--high-risk", action="store_true")
     s.add_argument("--no-daemon", action="store_true", help="load the model in-process (slow)")
-    s.add_argument("--timeout", type=float, default=2.8, help="seconds to wait for the daemon")
+    s.add_argument("--timeout", type=float, default=None, help="seconds to wait for the daemon")
     d = sub.add_parser("daemon", help="run the warm daemon")
     d.add_argument("--judge", action="store_true")
     d.add_argument("--sock")

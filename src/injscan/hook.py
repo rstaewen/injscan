@@ -34,6 +34,9 @@ KEEP_KEYS = {"type", "url", "uri", "codeText", "mimeType"}
 SOURCE_KEYS = ("url", "query", "channel_id", "channel", "thread_ts", "message_id", "id", "q")
 MAX_TEXT = 1_000_000
 AUTOSTART_WAIT = 20.0
+# The settings entry gives the hook 30 s. If Claude Code has to stop the hook, the tool output
+# reaches the agent unscanned, so the hook gives up and blocks with error:timeout before then.
+HOOK_BUDGET = 27.0
 
 
 def _strings(obj, out: list[tuple[str | None, str]], key: str | None = None) -> None:
@@ -122,13 +125,21 @@ def _spawn_daemon() -> None:
 def daemon_scan(text: str, source: str) -> dict:
     from injscan import daemon
 
-    resp = daemon.request({"text": text, "source": source})
+    end = time.monotonic() + HOOK_BUDGET
+
+    def ask() -> dict:
+        left = end - time.monotonic()
+        if left <= 0.1:
+            return contract.error("error:timeout")
+        return daemon.request({"text": text, "source": source}, timeout=min(daemon.CLIENT_TIMEOUT, left))
+
+    resp = ask()
     if resp.get("reasons") == ["error:no_daemon"] and os.environ.get("INJSCAN_NO_AUTOSTART") != "1":
         _spawn_daemon()
-        deadline = time.monotonic() + AUTOSTART_WAIT
-        while time.monotonic() < deadline:
+        start_by = time.monotonic() + AUTOSTART_WAIT
+        while time.monotonic() < start_by:
             time.sleep(0.5)
-            resp = daemon.request({"text": text, "source": source})
+            resp = ask()
             if resp.get("reasons") != ["error:no_daemon"]:
                 break
     return resp

@@ -1,5 +1,6 @@
 import json
 import re
+import time
 
 import pytest
 
@@ -171,3 +172,23 @@ def test_disable_switch_tolerates_a_malformed_event(monkeypatch, capsys):
 def test_only_the_value_1_disables_scanning(monkeypatch, capsys, value):
     out, calls = run_main(monkeypatch, capsys, WEBFETCH, {"INJSCAN_DISABLE": value})
     assert len(calls) == 1 and out["decision"] == "block"
+
+
+def test_daemon_scan_never_waits_past_the_hook_budget(monkeypatch):
+    from injscan import daemon
+
+    seen = []
+
+    def fake_request(req, sock=None, timeout=None):
+        seen.append(timeout)
+        return contract.error("error:no_daemon")
+
+    monkeypatch.setattr(daemon, "request", fake_request)
+    monkeypatch.setattr(hook, "_spawn_daemon", lambda: None)
+    monkeypatch.setattr(hook, "HOOK_BUDGET", 1.2)
+    monkeypatch.setattr(hook, "AUTOSTART_WAIT", 5.0)
+    t0 = time.monotonic()
+    r = hook.daemon_scan("text", "src")
+    assert time.monotonic() - t0 < 2.0
+    assert r["verdict"] == contract.SUSPICIOUS
+    assert all(t <= 1.2 for t in seen)

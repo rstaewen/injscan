@@ -9,3 +9,5 @@ reports/scores_test.jsonl
 models/
 .claude/
 data/real/
+data/replay/
+reports/replay/

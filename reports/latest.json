@@ -53,7 +53,7 @@
       "threshold": 0.00012486618652474138
     }
   },
-  "generated_at": "2026-12-02T14:47:51-0800",
+  "generated_at": "2026-12-16T20:20:44-0800",
   "meta": {
     "calibration": {
       "device": "cpu",
@@ -170,22 +170,22 @@
     "T11": {
       "bar": "== 0",
       "by_layer": {
-        "classify": 1627,
-        "error": 215,
+        "classify": 1662,
+        "error": 149,
         "limit": 5,
-        "normalize": 8153
+        "normalize": 8184
       },
       "by_verdict": {
-        "CLEAN": 967,
-        "SUSPICIOUS": 9033
+        "CLEAN": 986,
+        "SUSPICIOUS": 9014
       },
       "echoes": 0,
       "error_reasons": {
-        "error:too_many_lone_surrogates": 215
+        "error:too_many_lone_surrogates": 149
       },
       "model": "pg2-injscan-v3",
       "n": 10000,
-      "n_expected_errors": 220,
+      "n_expected_errors": 154,
       "pass": true,
       "path": "daemon round trip",
       "schema_failures": 0,
@@ -235,13 +235,14 @@
       "guard_scripts": {
         "test_guard.py": 0,
         "test_guard_audit.py": 0,
+        "test_guard_computer_use.py": 0,
         "test_guard_habits.py": 0,
         "test_guard_prompt_reasons.py": 0,
         "test_guard_review_cases.py": 0,
         "test_guard_variables.py": 0
       },
       "guard_unchanged": true,
-      "hook_entry_installed": false,
+      "hook_entry_installed": true,
       "ok": true,
       "pass": true,
       "settings_problems": []
@@ -254,7 +255,7 @@
       "note": "mail-sorter's own tests, run with injscan imported and its client called; mail-sorter itself is not changed and does not call injscan yet",
       "ok": true,
       "pass": true,
-      "summary": "549 passed, 15 deselected in 4.58s"
+      "summary": "642 passed, 18 deselected in 5.70s"
     },
     "T18": {
       "bar": "== True",
@@ -732,12 +733,12 @@
     "T7": {
       "bar": "<= 100",
       "errors": 0,
-      "max_ms": 73.19,
+      "max_ms": 76.03,
       "model": "pg2-injscan-v3",
       "n": 1000,
       "n_distinct": 1674,
-      "p50_ms": 24.03,
-      "p95_ms": 42.8,
+      "p50_ms": 24.74,
+      "p95_ms": 43.62,
       "pass": true,
       "path": "daemon round trip",
       "threshold": 0.0012233793968334796

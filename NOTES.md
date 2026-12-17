@@ -1229,3 +1229,16 @@ results. These are pages that passed, so once the timeouts stop, expect some fal
 the timeouts used to hide. The judge was not measured: it cannot start inside Claude's sandbox
 (`sandbox_apply: Operation not permitted`). `make test`: 300 passed, 6 skipped. The skips are the
 socket-bind and sandbox-exec tests, which skip inside the sandbox.
+
+### 2026-12-16: judge under the new budgets (Randal's terminal)
+
+`scripts/replay_timeouts.py judge` ran 30 real results, spread over every length, through the
+judge directly. It then ran the same 30 through the budgeted daemon in six bursts of five, each
+request marked high-risk so that it reached the judge. The judge started in 10.5 s. Direct calls
+took 0.6 s at a few hundred characters, about 2 s at 4,000 to 5,000 characters, and 4.6 s for the
+49,375-character page. The judge reads at most 3,000 tokens, so its time levels off with length.
+Direct p95 was 2.3 s and there were no errors. In the bursts, all 30 scans finished: 29 CLEAN and
+1 flagged by the judge. The slowest call took 18.6 s, in the burst that held the 49k page, which
+is 1.4 s under the 20 s cap. The judge flagged 1 of the 30 real results (805 characters, p_yes
+0.68), and it is the first measurement of the judge's false-positive rate. The results were real
+pages that passed, so this is a false positive.

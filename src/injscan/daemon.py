@@ -2,9 +2,9 @@
 
 Protocol: one JSON object per line in, one contract JSON object per line out, one request per
 connection. Request: {"text": str, "source": str?, "high_risk": bool?}. The model runs on a single
-worker thread; each request waits at most `classify_timeout` (2 s) or, when the judge runs,
-`classify_timeout + judge_timeout` (8 s more). A timeout, a stalled worker, a malformed request or
-any other error returns SUSPICIOUS.
+worker thread. Each request waits for its own budget (2 s plus 0.3 s per classifier window, plus
+8 s when the judge runs) on top of the budgets queued ahead of it, up to 20 s in all. A timeout, a
+stalled worker, a malformed request or any other error returns SUSPICIOUS.
 """
 
 from __future__ import annotations
@@ -18,6 +18,7 @@ import socket
 import socketserver
 import stat
 import sys
+import threading
 import time
 from pathlib import Path
 
@@ -67,26 +68,70 @@ def _clear_stale(path: str) -> None:
     raise AlreadyRunning(f"a daemon is already serving {path}")
 
 
+# The classifier reads 510-token windows that step by 446 tokens and costs about 130 ms per window
+# on the Mac Studio's CPU. 2.8 characters per token is the 1st percentile on real web results, so
+# the estimate rarely runs short; a budget of 0.3 s per window leaves room for a slower machine.
+CHARS_PER_TOKEN = 2.8
+WINDOW_STRIDE = 446
+SECONDS_PER_WINDOW = 0.3
+# Claude Code stops a hook at 30 s and the output then reaches the agent unscanned, so every wait
+# on the hook's path stays below that: MAX_DEADLINE here, hook.HOOK_BUDGET in the hook.
+MAX_DEADLINE = 20.0
+
+
+def estimated_windows(text: str) -> int:
+    tokens = len(text) / CHARS_PER_TOKEN
+    return max(1, -(-int(tokens) // WINDOW_STRIDE))
+
+
 class Service:
-    """Request handling, separate from the listener so it can be tested over a socketpair."""
+    """Request handling, separate from the listener so it can be tested over a socketpair.
+
+    One model thread serves every request in turn. A request's deadline is its own budget plus the
+    budgets of the requests already waiting or running, so a burst of fetches waits its turn
+    instead of timing out behind the first. A text whose own budget is over `max_deadline` is
+    refused at once as SUSPICIOUS with `too_long_to_scan`.
+    """
 
     def __init__(self, clf, threshold: float, judge=None, judge_band=None,
-                 classify_timeout: float = 2.0, judge_timeout: float = 8.0):
+                 classify_timeout: float = 2.0, judge_timeout: float = 8.0,
+                 seconds_per_window: float = SECONDS_PER_WINDOW, max_deadline: float = MAX_DEADLINE):
         self.clf, self.threshold, self.judge, self.judge_band = clf, threshold, judge, judge_band
         self.classify_timeout, self.judge_timeout = classify_timeout, judge_timeout
+        self.seconds_per_window, self.max_deadline = seconds_per_window, max_deadline
         self.worker = cf.ThreadPoolExecutor(max_workers=1, thread_name_prefix="injscan-model")
+        self._lock = threading.Lock()
+        self._queued = 0.0  # summed budgets of requests submitted and not yet answered
+
+    def classify_budget(self, text: str) -> float:
+        return self.classify_timeout + self.seconds_per_window * estimated_windows(text)
+
+    def budget(self, text: str) -> float:
+        # The judge reads at most 3,000 tokens whatever the length, so its share is flat.
+        return self.classify_budget(text) + (self.judge_timeout if self.judge is not None else 0.0)
 
     def handle_request_obj(self, req: dict, t0: float) -> dict:
         if not isinstance(req, dict) or not isinstance(req.get("text"), str):
             raise ValueError("request needs a text string")
         high_risk = bool(req.get("high_risk"))
-        deadline = self.classify_timeout + (self.judge_timeout if self.judge is not None else 0.0)
-        fut = self.worker.submit(pipeline.scan, req["text"], self.clf, self.threshold, self.judge,
-                                 self.judge_band, high_risk)
+        own = self.budget(req["text"])
+        # Most texts never reach the judge, so only the classifier's share decides what is too long.
+        if self.classify_budget(req["text"]) > self.max_deadline:
+            return {"verdict": contract.SUSPICIOUS, "score": 1.0, "reasons": ["too_long_to_scan"],
+                    "layer": "limit", "ms": int((time.perf_counter() - t0) * 1000)}
+        with self._lock:
+            deadline = min(self.max_deadline, self._queued + own)
+            self._queued += own
+            fut = self.worker.submit(pipeline.scan, req["text"], self.clf, self.threshold, self.judge,
+                                     self.judge_band, high_risk)
         try:
             resp = fut.result(timeout=deadline)
         except cf.TimeoutError:
+            fut.cancel()  # a scan nobody is waiting for must not hold up the ones behind it
             return contract.error("error:timeout", int((time.perf_counter() - t0) * 1000))
+        finally:
+            with self._lock:
+                self._queued -= own
         resp["ms"] = int((time.perf_counter() - t0) * 1000)
         return resp
 
@@ -164,7 +209,10 @@ def _exchange(s: socket.socket, payload: bytes, timeout: float) -> dict:
     return resp
 
 
-def request(req: dict, sock: str | None = None, timeout: float = 2.8) -> dict:
+CLIENT_TIMEOUT = MAX_DEADLINE + 2.0
+
+
+def request(req: dict, sock: str | None = None, timeout: float = CLIENT_TIMEOUT) -> dict:
     """Client. Any failure (no daemon, timeout, bad reply) comes back as a SUSPICIOUS error."""
     t0 = time.perf_counter()
     path = sock or sock_path()

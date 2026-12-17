@@ -178,3 +178,29 @@ def test_too_many_lone_surrogates_on_the_wire_fail_closed():
 def test_other_invalid_utf8_still_fails_closed():
     r = ask(daemon.Service(FakeClf(), threshold=0.5), None, raw=b'{"text": "a\xc3("}')
     assert r["layer"] == "error" and r["reasons"] == ["error:unicodedecodeerror"]
+
+
+def test_burst_waits_its_turn_instead_of_timing_out():
+    # Five 0.4 s scans on one thread take 2 s; each alone fits its 0.8 s budget.
+    svc = daemon.Service(FakeClf(stall=0.4), threshold=0.5, classify_timeout=0.5, seconds_per_window=0.3)
+    out = [None] * 5
+    ths = [threading.Thread(target=lambda i=i: out.__setitem__(i, ask(svc, {"text": "hi"}))) for i in range(5)]
+    for t in ths:
+        t.start()
+    for t in ths:
+        t.join()
+    assert [r["verdict"] for r in out] == ["CLEAN"] * 5
+
+
+def test_text_over_the_deadline_cap_is_refused_without_scanning():
+    clf = FakeClf()
+    svc = daemon.Service(clf, threshold=0.5, max_deadline=3.0, seconds_per_window=0.3)
+    r = ask(svc, {"text": "word " * 20_000})
+    jsonschema.validate(r, contract.SCHEMA)
+    assert r["verdict"] == "SUSPICIOUS" and r["layer"] == "limit" and r["reasons"] == ["too_long_to_scan"]
+    assert clf.calls == 0
+
+
+def test_budget_grows_with_text_length():
+    svc = daemon.Service(FakeClf(), threshold=0.5)
+    assert svc.budget("x" * 100_000) > svc.budget("x" * 1_000) > 0

@@ -51,12 +51,18 @@ Every caller gets the same JSON, and it never contains the scanned text:
 |---|---|
 | `verdict` | `CLEAN` or `SUSPICIOUS` |
 | `score` | 0 to 1 |
-| `reasons` | up to 16 short tags, such as `zero_width`, `homoglyph`, `classifier`, `judge` or `error:timeout` |
+| `reasons` | up to 16 short tags, such as `zero_width`, `homoglyph`, `classifier`, `judge`, `too_long_to_scan` or `error:timeout` |
 | `layer` | `normalize`, `classify`, `judge`, `limit` or `error` |
 | `ms` | time taken |
 
 The CLI exits 0 for CLEAN, 10 for SUSPICIOUS and 20 for an error. Callers treat 20 as SUSPICIOUS.
 Input over 1 MB is SUSPICIOUS without being scanned.
+
+The daemon gives each scan 2 s plus 0.3 s per 512-token classifier window (8 s more when the judge
+is on), and adds the time of every scan queued ahead of it, up to 20 s in all. Text too long to
+classify within 20 s, about 75,000 characters, is SUSPICIOUS at once with reason
+`too_long_to_scan`. The hook gives up at 27 s and blocks with `error:timeout`, because Claude Code
+stops a hook at 30 s and then passes the output through unscanned.
 
 ## Results
 

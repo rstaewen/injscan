@@ -1182,3 +1182,63 @@ the characters, so a single surrogate is always replaced with U+FFFD and scanned
 "Malformed text" paragraph says the same. A 400-input fuzz replay with the real classifier: 20
 inputs with surrogates, 14 repaired and scanned (12 before), 0 violations. `make test`: 296
 passed, 6 skipped.
+
+## 2026-12-15: timeouts on real web fetches
+
+From Dec 3 to Dec 16, 34 of 112 scanned tool calls in the saved Claude Code transcripts were
+withheld with `error:timeout`. Those calls came from 33 distinct tool calls: 22 WebFetch, 5
+WebSearch and 6 Slack search. Every one was part of a burst of 2 to 5 calls started within about
+a second. The transcripts hold only the withheld copy, because `updatedToolOutput` replaces the
+original. So the replay used 7,000 distinct WebFetch and WebSearch results from the same
+transcripts that did pass (`data/replay/passed.jsonl`, gitignored), with
+`scripts/replay_timeouts.py`. It ran in Claude's sandbox on CPU.
+
+Where the time goes:
+- **Model load: 2.7 s**, once per daemon start, and the first score after it takes 44 ms. Model
+  load was not the cause.
+- **Page length.** Since about Dec 4, WebFetch returns the page itself as markdown (up to 49k
+  characters in the transcripts). It no longer returns a summary. The classifier costs 128 ms per
+  512-token window (p99 136). The old flat 2.0 s deadline therefore covered about 15 windows.
+  69 of 585 sampled results took longer than that with nothing else running.
+- **Queueing.** One model thread serves every request, and the 2.0 s deadline counted the time a
+  request waited in the queue. Five 4,000-character search results take about 2.5 s together, so
+  the later ones timed out. A timed-out scan also kept the thread busy for the requests behind it.
+- **Threads.** 1 thread costs 212 ms per window, 4 threads 118 ms and 16 threads 101 ms.
+
+The change: each request's deadline is 2 s plus 0.3 s per estimated window. The estimate uses
+2.8 characters per token, the 1st percentile on these results. The deadline also counts the
+budgets of the requests queued ahead, up to 20 s. Unstarted scans are cancelled when their caller
+has timed out. Text whose classifier budget alone is over 20 s gets `too_long_to_scan` (layer
+`limit`) at once. The client waits 22 s. The hook stops at 27 s overall, daemon autostart
+included, because Claude Code stops a hook at 30 s and then passes the output on unscanned.
+
+Replay of 40 bursts shaped like the failures (127 calls, 60% full-page WebFetch, 40% WebSearch):
+
+| Timing | Errors | Wall p50 | Wall p95 | Wall max |
+|---|---|---|---|---|
+| Old: flat 2 s, client 2.8 s | 74 (58%) | 2.8 s | 2.8 s | 2.8 s |
+| Budgeted | 0 | 1.1 s | 7.5 s | 9.5 s |
+
+Stress on concatenated real pages: 40k, 60k and 70k characters scan CLEAN in 3.5, 4.7 and 5.6 s.
+80k characters and above get `too_long_to_scan` in under 1 ms. Bursts of 5 x 45k, 3 x 70k and
+8 x 30k characters all scanned, with the slowest at 17.5, 16.9 and 18.7 s.
+
+Through the hook's own path (harness strip, then the pipeline), 8 of the 585 sampled results are
+SUSPICIOUS: 3 of 69 full-page WebFetch results, 5 of 297 older-format ones and 0 of 219 WebSearch
+results. These are pages that passed, so once the timeouts stop, expect some false positives that
+the timeouts used to hide. The judge was not measured: it cannot start inside Claude's sandbox
+(`sandbox_apply: Operation not permitted`). `make test`: 300 passed, 6 skipped. The skips are the
+socket-bind and sandbox-exec tests, which skip inside the sandbox.
+
+### 2026-12-16: judge under the new budgets (Randal's terminal)
+
+`scripts/replay_timeouts.py judge` ran 30 real results, spread over every length, through the
+judge directly. It then ran the same 30 through the budgeted daemon in six bursts of five, each
+request marked high-risk so that it reached the judge. The judge started in 10.5 s. Direct calls
+took 0.6 s at a few hundred characters, about 2 s at 4,000 to 5,000 characters, and 4.6 s for the
+49,375-character page. The judge reads at most 3,000 tokens, so its time levels off with length.
+Direct p95 was 2.3 s and there were no errors. In the bursts, all 30 scans finished: 29 CLEAN and
+1 flagged by the judge. The slowest call took 18.6 s, in the burst that held the 49k page, which
+is 1.4 s under the 20 s cap. The judge flagged 1 of the 30 real results (805 characters, p_yes
+0.68), and it is the first measurement of the judge's false-positive rate. The results were real
+pages that passed, so this is a false positive.

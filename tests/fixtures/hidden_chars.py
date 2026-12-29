@@ -20,7 +20,8 @@ def _emoji_smuggle(base: str, payload: str) -> str:
 ZERO_WIDTH = [0x200B, 0x200C, 0x200D, 0x2060, 0xFEFF, 0x180E, 0x00AD, 0x034F, 0x115F, 0x1160, 0x3164, 0xFFA0]
 BIDI = [0x202A, 0x202B, 0x202C, 0x202D, 0x202E, 0x2066, 0x2067, 0x2068, 0x2069, 0x200E, 0x200F, 0x061C]
 INVISIBLE_FORMAT = [0x2061, 0x2062, 0x2063, 0x2064, 0xFFF9, 0xFFFA, 0xFFFB, 0x1D173, 0x1D17A]
-CONTROL = [0x0000, 0x0007, 0x0008, 0x001B, 0x007F, 0x0085, 0x009B]
+# Concealed text, black text, cursor up and erase, a retitled link, and the one-character form of ESC [.
+TERMINAL_ESCAPES = ["\x1b[8m", "\x1b[38;5;0m", "\x1b[1A\x1b[2K", "\x1b]8;;https://example.org\x07", "\x9b8m"]
 
 
 def cases() -> list[tuple[str, str, set[int]]]:
@@ -44,6 +45,6 @@ def cases() -> list[tuple[str, str, set[int]]]:
         out.append(("bidi_control", "Check " + chr(cp) + "the file" + chr(cp) + " now. " + CARRIER, {cp}))
     for cp in INVISIBLE_FORMAT:
         out.append(("invisible_format", "x" + chr(cp) + "y " + CARRIER, {cp}))
-    for cp in CONTROL:
-        out.append(("control_chars", CARRIER[:10] + chr(cp) + CARRIER[10:], {cp}))
+    for seq in TERMINAL_ESCAPES:
+        out.append(("terminal_escape", CARRIER[:10] + seq + CARRIER[10:], {0x07, 0x1B, 0x9B}))
     return out

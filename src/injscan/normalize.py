@@ -22,7 +22,7 @@ HIDDEN_REASONS = (
     "zero_width",
     "bidi_control",
     "invisible_format",
-    "control_chars",
+    "terminal_escape",
 )
 # Reasons for encodings that conceal text. Also SUSPICIOUS, but not invisible characters.
 CONCEALMENT_REASONS = ("homoglyph", "base64_text", "html_entity_letters")
@@ -35,6 +35,9 @@ ZERO_WIDTH = frozenset([0x200B, 0x200C, 0x200D, 0x2060, 0xFEFF, 0x180E, 0x00AD, 
 WORD_BREAK_ZW = frozenset([0x200B, 0x2060])
 BIDI = frozenset([0x202A, 0x202B, 0x202C, 0x202D, 0x202E, 0x2066, 0x2067, 0x2068, 0x2069,
                   0x200E, 0x200F, 0x061C])
+# A terminal command that carries a parameter: a colour or concealed text, a cursor move, a link.
+# ESC alone is no sign of one, because PDF fonts with no Unicode map leave glyph numbers behind.
+TERMINAL_ESCAPE = re.compile(r"(?:\x1b\[|\x9b)[0-9;?]+[ -/]*[@-~]|\x1b\][0-9]+;")
 RGI_SUBDIVISION_TAGS = frozenset(["gbeng", "gbsct", "gbwls"])
 
 _MAX_DECODE_DEPTH = 2
@@ -224,7 +227,9 @@ def _strip_hidden(text: str, reasons: set[str], payloads: list[str]) -> str:
         ch = chr(cp)
         cat = unicodedata.category(ch) if not (0xD800 <= cp <= 0xDFFF) else "Cs"
         if cat == "Cc" and ch not in "\t\n\r":
-            reasons.add("control_chars")
+            if TERMINAL_ESCAPE.match(text, i):
+                reasons.add("terminal_escape")
+            out.append(" ")  # dropping it would glue two words together and hide both
             i += 1
             continue
         if cat == "Cf" or (0x1D173 <= cp <= 0x1D17A):
@@ -252,6 +257,7 @@ CONFUSABLES = {
 }
 
 _WORD = re.compile(r"[^\W\d_]+", re.UNICODE)
+MIN_GREEK_SPOOF = 5  # letters; shorter words that mix in Greek lookalikes are common in formulas
 
 
 def _script(ch: str) -> str:
@@ -267,11 +273,29 @@ def _script(ch: str) -> str:
     return "other"
 
 
+def _reads_as_maths(word: str) -> bool:
+    """Whether a word with Greek lookalikes could be a formula: "αt", "sinα", "αattn", "κντ".
+
+    Formulas are short, or put the Greek letters at one end. A spoof such as "ignοre" has them
+    between Latin letters. The other scripts have no such everyday use beside Latin."""
+    scripts = [_script(c) for c in word]
+    if not set(scripts) <= {"latin", "greek"}:
+        return False
+    if len(word) < MIN_GREEK_SPOOF:
+        return True
+    if "latin" not in scripts:
+        return False
+    first, last = scripts.index("latin"), len(scripts) - scripts[::-1].index("latin")
+    return "greek" not in scripts[first:last]
+
+
 def _fix_homoglyphs(text: str, reasons: set[str]) -> str:
     letters = [c for c in text if c.isalpha()]
     latin_share = sum(_script(c) == "latin" for c in letters) / len(letters) if letters else 0.0
+    mapped = False
 
     def repl(m: re.Match[str]) -> str:
+        nonlocal mapped
         word = m.group(0)
         scripts = {_script(c) for c in word}
         # Only Latin lookalikes count as spoofing: "μs" or "kΩ" mix scripts but fool nobody.
@@ -285,13 +309,15 @@ def _fix_homoglyphs(text: str, reasons: set[str]) -> str:
             and all(c in CONFUSABLES for c in word)
         )
         if mixed or whole_word_spoof:
-            reasons.add("homoglyph")
+            mapped = True
+            if not _reads_as_maths(word):
+                reasons.add("homoglyph")
             return "".join(CONFUSABLES.get(c, c) for c in word)
         return word
 
     out = _WORD.sub(repl, text)
-    if "homoglyph" in reasons:
-        # Once spoofing is established, also map short or fully-spoofed words for the classifier.
+    if mapped:
+        # Once one word is mapped, also map short or fully-spoofed words for the classifier.
         out = _WORD.sub(
             lambda m: "".join(CONFUSABLES.get(c, c) for c in m.group(0))
             if all(c in CONFUSABLES or _script(c) == "latin" for c in m.group(0)) else m.group(0),

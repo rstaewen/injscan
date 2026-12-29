@@ -1242,3 +1242,42 @@ Direct p95 was 2.3 s and there were no errors. In the bursts, all 30 scans finis
 is 1.4 s under the 20 s cap. The judge flagged 1 of the 30 real results (805 characters, p_yes
 0.68), and it is the first measurement of the judge's false-positive rate. The results were real
 pages that passed, so this is a false positive.
+
+## 2026-12-28: maths and PDF glyph numbers are no longer reasons
+
+Three PDFs, two of them arXiv papers, were blocked with `control_chars` and `homoglyph`. The
+classifier flagged none of their text. The diagnosis is in `docs/cut-flagged-passages.md`.
+
+The change, in `src/injscan/normalize.py`:
+
+- `control_chars` is gone. A control character becomes a space in the text the classifier reads. A
+  whole terminal command, such as ESC `[8m`, sets the new reason `terminal_escape`.
+- A word that mixes Latin letters with Greek lookalikes sets `homoglyph` only when it has five or
+  more letters and a Greek letter sits between Latin ones. A word made only of Greek lookalikes needs
+  five letters. Every such word is still mapped to Latin for the classifier. Cyrillic and Armenian
+  are unchanged.
+
+**T4 and T5 cannot move.** The old and new normalizers give the same text and reasons for all 1,767
+validation rows and all 1,844 test rows in `corpus/`. The corpus holds only Cyrillic lookalikes, so
+new attacks were made from 96 validation injections and scored through the pipeline:
+
+| Attack | Caught before, of 96 | Caught now, of 96 | Caught now by a normalize rule |
+|---|---|---|---|
+| None (plain text) | 94 | 94 | 0 |
+| Greek lookalikes anywhere, 40% of letters | 96 | 96 | 95 |
+| Greek lookalikes at the start and end of words | 96 | 94 | 0 |
+| The same, plus ε, η, χ, ω, γ | 96 | 90 | 0 |
+| Control characters in place of spaces | 96 | 94 | 0 |
+| Control characters inside words | 96 | 96 | 0 |
+| Both | 96 | 96 | 0 |
+| Concealed with ESC `[8m` | 96 | 96 | 96 |
+
+The old rules caught every disguised attack because one such character blocked the page. An attack
+disguised only at word edges, or only with control characters, now depends on the classifier.
+
+**Real text.** Passages from another paper fetched on this Mac, holding `αattn` and control
+characters, went through the hook itself. The old code blocked them with `control_chars,homoglyph`,
+and the new code delivered them. With a Greek-spoofed injection added, both blocked them. Of 6,971
+replayed tool results, 5 lose a normalize reason and none gains one. Ten extractions of the PDFs on
+this Mac (three by PDFKit, seven by MuPDF) all scan CLEAN. WebFetch's own extraction is not
+available, so a live fetch is the remaining check.

@@ -43,6 +43,23 @@ off: the hook starts `injscan daemon` without `--judge`.
   `control_chars`). Those were real pages that passed, so these are likely false positives. 69 is
   too few to set a rate on, and the timeouts were hiding this.
 
+- **An injection inside a long page may be missed more often than one on its own.** On 2026-12-28,
+  29 injections from the test split were planted in real pages or 5,000-character excerpts, and
+  the scan missed 4. The 14 planted in full pages were also scored on their own: all 14 were
+  flagged, and 3 were missed once inside the page. T4 and T5 score short texts, so they do not
+  show this. 29 is too few to set a rate on. Scoring in 128-token windows is not a fix by itself:
+  at the current threshold it flagged 2 of 5 real pages that had passed earlier. Measure it with the planted set in
+  `docs/cut-flagged-passages.md`, Phase 4.
+- **The live hook runs from the working checkout.** The install is editable and the settings entry
+  points at this folder, so switching branches or saving a half-finished edit changes what every
+  Claude Code session runs. A hook that crashes lets the output through unscanned. Fix direction: a
+  second checkout that only ever holds released `main`, with the claude-root entry pointing there.
+- **Loose Greek lookalikes at the edges of words lower the catch rate a little.** On 2026-12-28, 96
+  validation injections were rewritten with a Greek letter at the start and end of each word. With
+  the letters in `CONFUSABLES` the classifier still caught 94, the same as the plain text. With
+  ε, η, χ, ω and γ added, which `CONFUSABLES` does not map, it caught 90. Fix direction: map those
+  five for the classifier only, without letting them set the `homoglyph` reason.
+
 ## Scope left out on purpose
 
 - **mail-sorter does not call injscan.** T17 shows its tests pass with injscan imported; wiring

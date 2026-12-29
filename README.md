@@ -17,8 +17,9 @@ returns SUSPICIOUS.
 1. **Normalize.** Applies NFKC and strips zero-width characters, bidi controls, Unicode tag
    characters and variation-selector smuggling. It decodes base64 prose and HTML entities that
    spell out letters, and it maps Cyrillic and Greek lookalike letters back to Latin. Hidden
-   characters are themselves a reason for SUSPICIOUS. The classifier reads the cleaned text, with
-   any decoded payload appended.
+   characters are themselves a reason for SUSPICIOUS. Control characters are not, because text taken
+   from PDFs is full of them: each becomes a space. The classifier reads the cleaned text, with any
+   decoded payload appended.
 2. **Classify.** Runs a fine-tuned [Llama Prompt Guard 2 86M](https://huggingface.co/meta-llama/Llama-Prompt-Guard-2-86M)
    on CPU, in 512-token windows that overlap by 64 tokens. The score is the highest window score.
    The threshold is set for a 0.5% false-positive rate on a validation split of real web results.
